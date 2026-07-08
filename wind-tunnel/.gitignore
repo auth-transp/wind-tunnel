@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local experiment data and outputs
+recordings/
+Processed/
+results_*/
+*.tif
+*.tiff
+*.xlsx
+*.csv
+*.png
+*.avi
+*.mp4
+
+# Camera vendor binaries and local camera state
+*.dll
+device.xml
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
