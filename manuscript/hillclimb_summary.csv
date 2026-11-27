@@ -1,0 +1,6 @@
+model,cv_rmse_lnFr,gain_pct
+Constant only,0.2148,0.0
++ material,0.1732,19.4
++ A_cs/A_f,0.1579,26.5
++ d50/D (converged),0.1554,27.7
++ ramp end point,0.1108,48.4

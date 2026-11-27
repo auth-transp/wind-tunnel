@@ -1,0 +1,17 @@
+model,parameter,value
+common,adhesion_Pa,7.4824377222607374
+common,friction_coefficient,0.20174707540191114
+shape,common_exponent,0.3069602945457303
+mass,common_exponent,-0.0876372465346302
+shape,Biochar_31_coefficient,4.544155158431471
+shape,Biochar_21_coefficient,4.394047700943774
+shape,CaO_31_coefficient,7.454753151299944
+shape,CaO_21_coefficient,5.606567440766198
+shape,Plain Flour_31_coefficient,6.149156777016477
+shape,Plain Flour_21_coefficient,5.906348877171162
+mass,Biochar_31_coefficient,5.3676189484832495
+mass,Biochar_21_coefficient,4.541770621511439
+mass,CaO_31_coefficient,8.712494004150908
+mass,CaO_21_coefficient,5.801834215765134
+mass,Plain Flour_31_coefficient,6.841165234156821
+mass,Plain Flour_21_coefficient,5.705856973006427

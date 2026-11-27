@@ -1,0 +1,4 @@
+material,d50_um,mean_diameter_um,rho_particle_kg_m3,rho_bulk_selected_kg_m3,rho_bulk_low,rho_bulk_high,packing_fraction,mass_scale_vs_tabulated,mu_static
+Plain Flour,57.04,77.76,1470.0,510.0,481.0,675.0,0.347,0.347,0.6
+Biochar,35.83,66.94,1550.0,300.0,80.0,320.0,0.194,0.194,0.6
+CaO,12.92,22.9,3340.0,600.0,580.0,961.0,0.18,0.18,0.7

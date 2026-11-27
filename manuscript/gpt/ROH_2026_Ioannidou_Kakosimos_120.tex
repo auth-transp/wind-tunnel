@@ -1,0 +1,320 @@
+% ROH 2026 conference manuscript: ENGLISH main text + GREEK summary.
+% XeLaTeX: xelatex -interaction=nonstopmode ROH_2026_Ioannidou_Kakosimos_120.tex (twice)
+% Sources: Kakosimos-Abstract.docx; Template-ROH-2026.docx;
+% results_summary_ALL_kk.xlsx; Repose hill-climb analysis.
+% Tinos is used as a Times-compatible typeface for XeLaTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=25mm,bottom=25mm,left=25mm,right=25mm,headsep=6mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Tinos}
+\usepackage{polyglossia}
+\setmainlanguage{english}
+\setotherlanguage{greek}
+\newfontfamily\greekfont{Tinos}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={.},detect-all}
+\graphicspath{{figures/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.8pt plus 0.2pt minus 0.2pt}
+\linespread{1.00}
+\raggedbottom
+\sloppy
+\titleformat{\section}{\fontsize{12}{13}\selectfont\bfseries}{\thesection.}{0.45em}{}
+\titleformat{\subsection}{\fontsize{11}{12}\selectfont\bfseries}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\fontsize{11}{12}\selectfont\itshape}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2.5pt}
+\captionsetup{font=normalsize,labelfont=bf,justification=raggedright,singlelinecheck=false,skip=3pt}
+\renewcommand{\refname}{REFERENCES}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{3pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\bibsep}{0.8pt}
+\setlist[itemize]{topsep=2pt,itemsep=1pt,parsep=0pt,leftmargin=1.6em}
+\fancypagestyle{first}{\fancyhf{}\fancyhead[R]{\fontsize{8.8}{10}\selectfont \textgreek{ΡΟΗ 2026 -- 13ο Πανελλήνιο Συνέδριο Φαινόμενα Ροής Ρευστών}\\\textgreek{Βόλος, 4--5 Δεκεμβρίου 2026}}\renewcommand{\headrulewidth}{0pt}}
+\fancypagestyle{later}{\fancyhf{}\fancyhead[C]{\fontsize{9}{10}\selectfont Ioannidou, N. and Kakosimos, K. E.}\renewcommand{\headrulewidth}{0pt}}
+\setlength{\headheight}{20pt}
+\pagestyle{later}
+\newcommand{\Uc}{U_{c,\mathrm{rep}}}
+\newcommand{\ms}{\,\mathrm{m\,s^{-1}}}
+\newcommand{\Pa}{\,\mathrm{Pa}}
+\newcommand{\rhoair}{\rho_{\mathrm a}}
+\begin{document}
+\thispagestyle{first}
+\vspace*{5\baselineskip}
+\begin{center}
+{\fontsize{14}{15.5}\selectfont\bfseries
+WIND-DRIVEN DESTABILIZATION OF POWDER DEPOSITS\\
+ON HORIZONTAL PIPES: EXPERIMENTAL CHARACTERIZATION\\
+AND A CRITICAL-VELOCITY CORRELATION\par}
+\vspace{8pt}
+{\bfseries Nikoleta Ioannidou and Konstantinos E. Kakosimos*\par}
+{Department of Chemical Engineering, Aristotle University of Thessaloniki,\\54124 Thessaloniki, Greece. *\texttt{kkakosimos@auth.gr}\par}
+\end{center}
+\vspace{1.7\baselineskip}
+
+\textbf{ABSTRACT}
+
+Finite deposits of biochar, wheat flour and calcium oxide on horizontal pipes of 21 and 31~mm external diameter were examined using initial transverse geometry and reported critical velocities. Three investigator-identified erroneous records were excluded from the 123-run export, leaving 120 experiments. Retained mass and assumed loose bulk density were used to reconstruct volume, projected drag area and powder--pipe contact. A crown-plane Mohr--Coulomb-type criterion with two common effective parameters gave apparent adhesion $c_w=7.48\Pa$, friction coefficient $\mu_w=0.202$, and loading-condition-held-out $R^2=0.583$ (RMSE $0.886\ms$). A seven-parameter initial-shape correlation gave higher predictive accuracy ($R^2=0.656$; RMSE $0.805\ms$), whereas material-specific mechanical parameters and simplified curvature corrections provided no compelling improvement over the two-parameter model. The latter offers a more parsimonious mechanical interpretation, not a verified universal failure threshold. Its coefficients remain conditional on inferred contact geometry, bulk density and the unverified critical-event selector.
+
+\textbf{Keywords:} powder deposits; transverse airflow; cylindrical surfaces; critical velocity; interface Mohr--Coulomb model; dimensionless scaling.
+
+\section{INTRODUCTION}
+Airborne mobilization of powder accumulated on process equipment represents a multiphase-transport problem with implications for industrial cleanliness, occupational exposure and combustible-dust safety. The relevant mechanisms depend on local airflow, substrate roughness, interparticle interactions and the structure of the deposit, while progressive surface erosion should be distinguished from the collective failure of a finite pile, since these processes need not occur at the same aerodynamic loading \citep{Henry2014,Henry2023,Eckhoff2021}.
+
+A powder pile formed on a horizontal pipe differs substantially from a deposit supported by a flat surface, since the crossflow encounters a finite, protruding body while pipe curvature changes the contact geometry, local normal directions and mechanical lever arms. Two deposits with the same nominal supplied mass may also differ in height, width and exposure, depending on loading and material properties. Consequently, nominal deposited mass or reference velocity alone cannot fully describe the stability of the resulting configuration.
+
+Several studies have identified elements of this problem. \citet{Rabinovich2009} examined pickup from hill-shaped particle deposits and reported sensitivity to pile height and shape. \citet{Kostoglou2000} developed a description of deposit evolution on cylinders subjected to crossflow, primarily for deposits produced by impinging particles. In a broader context, \citet{Pahtz2020} distinguished initiation from sustained particle transport, whereas \citet{Henry2023} highlighted the limitations of extending single-particle detachment models to multilayer and non-uniform deposits. These studies motivate a geometry-aware approach, while also emphasizing that the experimental definition of a threshold must be established separately from its mechanical interpretation.
+
+Our preliminary analysis produced approximately linear relationships between reconstructed critical drag and friction forces within individual material--diameter combinations, although the fitted slopes differed. This pattern prompted the search for a common scaling law, although the original drag and friction estimates shared the same assumed three-dimensional geometry, allowing algebraic dependence to contribute to the observed correlation. Accordingly, the present work reconstructs candidate forces independently from the measured initial section and does not use either of the previously calculated forces as a regression input.
+
+This study examines whether the \emph{reported} critical velocity can be described using measured initial cross-sectional geometry, pipe diameter and powder identity, while keeping the number of adjustable parameters limited; to this end, a reduced aerodynamic--mechanical balance is derived, alternative resistance mechanisms are assessed, and predictive performance is evaluated for experimental loading conditions excluded from model fitting. The resulting correlation is intended as an experimentally testable step towards a generalized stability description rather than a pre-established universal failure law.
+
+\section{EXPERIMENTAL METHODS AND DATA}
+\subsection{Wind tunnel, powders and deposit preparation}
+Experiments were conducted in an open-loop subsonic wind tunnel with a test section approximately $1.00$~m long, $0.50$~m wide and $0.37$~m high. Galvanized steel pipes were mounted horizontally across the flow, with the nominal half-inch and one-inch designations retained only as experimental identifiers; the confirmed \emph{external} diameters used here were $D=21$ and $31$~mm. Airflow increased with fan frequency, and a pre-existing frequency--velocity calibration provided the reference velocity approximately 1~cm above the pipe. This reference velocity is not a direct measurement of wall shear stress or the spatially varying velocity around the pile.
+
+Three powders were examined: biochar, wheat flour and calcium oxide (CaO), with nominal supplied masses between 5 and 30~g. Deposits were formed using a funnel; mass remaining on the pipe was defined as supplied mass minus material collected after loading. The deposits were then subjected to a controlled wind ramp (Fig.~\ref{fig:setup}), with reported mean particle diameters of 66.94, 77.76 and 22.90~$\mu$m, respectively, whereas the corresponding median diameters $D_{50}$ were 35.83, 57.04 and 12.92~$\mu$m. The reference densities of 1550, 1470 and 3340~$\mathrm{kg\,m^{-3}}$ are particle-density proxies, not measured poured bulk densities. We instead adopt provisional loose bulk densities of 250, 600 and 900~$\mathrm{kg\,m^{-3}}$ for biochar, flour and CaO, respectively, and test plausible literature-informed ranges. The chosen values are not uniquely determined by $D_{50}$, which does not encode interparticle packing, shape or cohesion \citep{Brewer2015,Pordesimo2009,Lime2019}.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.78\linewidth]{experimental_setup.png}
+\caption{Experimental setup and image-processing workflow reproduced from the original extended abstract. (A--C) Wind tunnel and pile preparation; (D--F) illumination and optical section; (G--H) outline identification and calibrated cross-sectional geometry. The images document the method but do not establish three-dimensional pile shape.}
+\label{fig:setup}
+\end{figure}
+
+\subsection{Optical measurements and critical-state designation}
+A monochrome ImagingSource camera with a nominal acquisition rate of 30 frames/s recorded the pipe and deposit, illuminated by a 532~nm laser sheet. Recorded images were geometrically rectified, and the dust boundary was identified by an automated Python image-processing pipeline; each experiment-level entry summarizes 68--70 processed image samples, which should not be confused with the total number of acquired images or a constant temporal sampling interval. The observed optical section lies parallel to airflow and perpendicular to the pipe axis.
+
+Let $z_d(x)$ denote the detected dust boundary and $z_p(x)$ the pipe surface, with a consistent vertical sign convention. Initial local thickness, section area and maximum local thickness are defined by
+\begin{equation}
+ h_0(x)=\max[z_d(x)-z_p(x),0],\qquad
+ S_0=\int h_0(x)\,\mathrm{d}x,\qquad H_0=\max_x h_0(x).
+ \label{eq:geometry}
+\end{equation}
+The measured $H_0$ is the maximum \emph{local thickness above the curved pipe surface}, not necessarily the apex elevation above the pipe crown, whereas $S_0$ is an illuminated two-dimensional section area and must not automatically be interpreted as the three-dimensional aerodynamic frontal area. Additional descriptors include full width at half maximum (FWHM), profile slope and centroid location.
+
+The authoritative workbook contains 123 unique experiments, of which 120 were retained for analysis: 48 biochar, 38 CaO and 34 flour observations. Two flour observations on the 31~mm pipe and one CaO observation on the 21~mm pipe were excluded following investigator review of anomalous critical-state records; their identifiers and reasons are preserved in the accompanying analysis log. None was fitted or plotted. The remaining records cover 42 material--diameter--nominal-loading combinations, with unequal replicate counts.
+
+The experimental preparation distinguishes nominal funnel mass $m_{\rm nom}$ from mass retained on the pipe after deposition, $m_r$. Accordingly, \texttt{initial\_mass\_on\_pipe\_g} is used here as $m_r$, while \texttt{initial\_mass\_nominal\_g} describes supplied loading. The retained-mass field nevertheless agrees numerically with the geometry-derived \texttt{initial\_pile\_mass\_estimated\_g} in all 123 exported records. Independent weighing cannot be verified from this export, and the mass-constrained reconstruction is interpreted conditionally.
+
+
+The workbook's ``critical velocity'', denoted here by $\Uc$, was assigned to the image with the largest \emph{cumulative} loss of height under the existing selection algorithm. This procedure does not necessarily locate the first sustained erosion event or a sudden internal collapse, since the current selector tends to identify a late, minimum-height state. Therefore, the present paper consistently uses the term \emph{reported critical velocity}. Neither the terminal state nor the maximum velocity achieved during a run is used as a model predictor.
+
+
+\section{MASS-CONSTRAINED FORCE RECONSTRUCTION}
+\subsection{Measured section and reconstructed axial geometry}
+The imaging plane is normal to the pipe axis and contains the airflow direction. Let $h_0(x)$ denote the measured initial thickness above the curved pipe arc, $S_0=\int h_0(x)\,dx$ the section area, and $H_0=\max h_0(x)$ the maximum local thickness. Only one transverse section is observed; neither the axial footprint nor the actual powder--steel contact area is directly measured. To introduce this missing dimension explicitly, a self-similar axial envelope was assumed:
+\begin{equation}
+ h(x,y)=f(y/B)\,h_0\!\left[x/f(y/B)\right],\qquad
+ f(t)=\sqrt{1-t^2},\quad |t|\le 1.
+ \label{eq:selfsimilar}
+\end{equation}
+Here $B$ denotes the axial half-length. The change of transverse width and vertical thickness through $f$ preserves the observed central section and produces an elliptical footprint. Direct integration yields
+\begin{equation}
+ V_0=\frac43 B S_0=\frac{m_r}{\rho_b},\qquad
+ \boxed{B=\frac{3m_r}{4\rho_b S_0}},\qquad
+ A_{D,0}=\frac{\pi}{2}BH_0.
+ \label{eq:massgeom}
+\end{equation}
+These expressions are not a measured three-dimensional reconstruction. They use the recorded retained mass $m_r$ and a selected loose bulk density $\rho_b$ to obtain volume, axial extent and an effective flow-facing projected area. In particular, $H_0$ is measured relative to the local pipe arc rather than a flat plane.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.88\linewidth]{geometry_mass_constrained.png}
+\caption{Reconstruction from (a) the measured transverse section and (b) an assumed axial envelope. The section, height and retained-mass field are experimental inputs; the axial extent and contact footprint are model estimates. Diagram not to scale.}
+\label{fig:geometry}
+\end{figure}
+
+The curved contact area additionally depends on the unmeasured transverse half-chord $a$. We provisionally use $a=W_{\rm FWHM}/2$, limiting it to $0.995R$ for a pipe radius $R=D/2$, and vary this assumption in a sensitivity study. For a symmetric elliptical footprint on the pipe crown, the cylindrical arc length is integrated as
+\begin{equation}
+ A_{C,0}= B K_C(a,R),\qquad K_C=2R\int_{-1}^{1}\arcsin\!\left[\frac{a}{R}\sqrt{1-t^2}\right]\,dt.
+ \label{eq:contact}
+\end{equation}
+All 120 analyzed initial geometries satisfied the radius bound under the baseline half-FWHM assumption. FWHM is a measured internal profile width, \emph{not} a measured contact chord, so Eq.~\eqref{eq:contact} must be regarded as a geometric proxy. Contact and drag estimates were also recomputed using the earlier angle-derived elliptical cone, with its axial dimension rescaled to satisfy $V=m_r/\rho_b$, and using a separable axial taper without transverse narrowing. The alternatives test the extent to which conclusions depend on the assumed three-dimensional body.
+
+\subsection{Crown-plane Mohr--Coulomb reconstruction}
+The first mechanical hypothesis places the effective slip plane tangent to the pipe crown. The mean aerodynamic shear and normal stress on this plane are expressed using the reconstructed contact area $A_{C,0}$ and the recorded retained mass:
+\begin{equation}
+ \tau_c^*=\frac{F_D(\Uc)}{A_{C,0}},\qquad
+ \sigma_n^*=\frac{m_rg}{A_{C,0}},\qquad
+ F_D=\tfrac12\rho_a C_D\Uc^2 A_{D,0}.
+ \label{eq:forces}
+\end{equation}
+At the reported critical state, the interface is assumed to reach an apparent Coulomb-type resistance,
+\begin{equation}
+ \boxed{\tau_c^*=c_w+\mu_w\sigma_n^*,\qquad
+ F_D=c_w A_{C,0}+\mu_w m_rg.}
+ \label{eq:mc}
+\end{equation}
+Here $c_w$ is an apparent powder--pipe adhesion (Pa) and $\mu_w=\tan\delta$ an effective wall-friction coefficient. They are distinct from the internal powder cohesion $c$ and friction angle $\phi$. Substituting the mass-constrained geometry gives the reduced prediction
+\begin{equation}
+ \boxed{\widehat U_{c}=\left[\frac{4}{\pi\rho_a C_D H_0}
+ \left(\frac43\mu_w\rho_b g S_0+c_wK_C(a,R)\right)\right]^{1/2}.}
+ \label{eq:predict}
+\end{equation}
+Under the self-similar axial-envelope assumption, $m_r$ and the inferred axial half-length $B$ cancel from the velocity equation, although they remain essential to the absolute force reconstruction. This cancellation should not be interpreted as evidence that deposited mass has no physical effect; non-self-similar footprints and packing changes can restore an independent mass dependence.
+
+\subsection{Curved-interface sensitivity and mechanical meaning}
+The equivalent crown plane uses a global drag force and global weight divided by the curved contact area, whereas the actual powder--steel interface changes orientation around the cylinder. To test the sensitivity of this approximation, the mean tangent-projection factor was evaluated from the assumed elliptical contact footprint:
+\begin{equation}
+ \eta=\frac{\pi a}{K_C(a,R)},\qquad
+ \eta F_D=c_w A_{C,0}+\mu_w m_rg\,\eta^{-k},\quad k\in\{0,1\}.
+ \label{eq:curved}
+\end{equation}
+The case $k=0$ holds the effective normal load equal to the global weight, while $k=1$ assumes that a distributed normal reaction increases by $1/\eta$ to support the same vertical load. Both are simplified projections, not solutions of the local three-dimensional traction field. As a result, their performance is a sensitivity test rather than a unique curvature correction. An internal Mohr--Coulomb criterion would additionally require the geometry and stress field of an internal failure surface, which are not observed here.
+
+The original angle-derived elliptical cone was also rescaled to satisfy $V=m_r/\rho_b$, and a separable axial taper was examined. These alternatives were retained as checks on the footprint assumptions. Their force and contact-area estimates should not be treated as independent measurements.
+
+\section{ESTIMATION AND VALIDATION}
+Candidate correlations were fitted to the workbook's \emph{reported} critical velocity, not by ordinary least squares between the two reconstructed stresses. The primary Eq.~\eqref{eq:mc} was fitted with two common nonnegative coefficients ($c_w,\mu_w$) across all materials and both pipe diameters. Competing models used common cohesion and material-specific friction (four coefficients), independent material coefficients (six), only adhesion, only friction, and the two curvature projections in Eq.~\eqref{eq:curved}. Empirical mass-only, initial-shape and six material--diameter group means were retained as benchmarks.
+
+Parameters minimized squared errors in velocity units, with $\rho_a=1.2\,\mathrm{kg\,m^{-3}}$, $C_D=1.2$ and $g=9.81\,\mathrm{m\,s^{-2}}$. Assumed loose bulk densities were 250, 600 and $900\,\mathrm{kg\,m^{-3}}$ for biochar, flour and CaO; the corresponding sensitivity ranges were 150--450, 500--700 and $700$--$1200\,\mathrm{kg\,m^{-3}}$. These are provisional material scenarios, not measurements of the tested batches or estimates uniquely identified by $D_{50}$ \citep{Brewer2015,Pordesimo2009,Lime2019}.
+
+Predictive comparisons used leave-one-loading-condition-out validation. Each of the 42 groups defined by material, pipe diameter and nominal supplied mass was excluded during fitting, and the 120 held-out predictions were scored in velocity units. Entire-diameter transfer was assessed separately. A total of 250 bootstrap datasets was generated by resampling loading-condition groups to estimate conditional confidence intervals. The three exclusions were made after inspection of the original campaign, so the cross-validation results are conditional on this data-quality decision. Model selection on the same limited experimental campaign remains exploratory; confirmation requires a genuinely independent campaign.
+
+\section{RESULTS}
+\subsection{Critical-velocity groups and reconstructed volumes}
+Table~\ref{tab:groups} summarizes the critical speeds and median reconstructed axial half-lengths for the six material--diameter groups. As in the original analysis, biochar generally had the lowest reported speeds, whereas the diameter effect was more pronounced for CaO. Differences in loading and shape also contribute to the observed spread, and none of these figures is an independent identification of physical collapse onset.
+
+\begin{table}[tb]
+\centering
+\caption{Experimental group statistics and reconstructed axial extent for the self-similar assumption. $B$ depends on the selected bulk density and retained-mass values.}
+\label{tab:groups}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Material & $D$ (mm) & $n$ & $\Uc$ mean $\pm$ SD (m/s) & Median $B$ (mm)\\
+\midrule
+Biochar & 21 & 21 & $4.253\pm0.926$ & 42.26\\
+Biochar & 31 & 27 & $4.866\pm0.561$ & 28.21\\
+CaO & 21 & 17 & $5.239\pm0.607$ & 17.28\\
+CaO & 31 & 21 & $7.589\pm0.882$ & 11.10\\
+Wheat flour & 21 & 15 & $5.590\pm1.099$ & 15.26\\
+Wheat flour & 31 & 19 & $6.246\pm0.957$ & 13.40\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The median reconstructed volumes across each material are approximately $11.4\,\mathrm{cm^3}$ (biochar), $3.64\,\mathrm{cm^3}$ (flour) and $5.16\,\mathrm{cm^3}$ (CaO). Such estimates are proportional to $m_r/\rho_b$ and cannot be treated as independent measurements of pile volume. The inferred axial full length remained below 178~mm under the self-similar reconstruction, compared with the 500~mm length of the supporting pipe. However, the alternative cone geometry gives substantially different axial lengths and contact areas, so physical plausibility does not establish a unique footprint.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.81\linewidth]{initial_geometry_120.png}
+\caption{Reported critical velocity against (a) nominal supplied mass and (b) initial dimensionless section shape $S_0/H_0^2$. The latter does not require the unmeasured axial extent to be reconstructed.}
+\label{fig:data}
+\end{figure}
+
+\subsection{Crown-plane fit and predictive comparison}
+The common crown-plane model gave $c_w=7.482\Pa$ and $\mu_w=0.2017$ ($\delta=\arctan\mu_w\approx11.4^\circ$), with group-held-out $R^2=0.583$ and RMSE $0.886\ms$ (Table~\ref{tab:models}). Its 250 group-bootstrap 95\% intervals were 6.23--9.94~Pa for $c_w$ and 0.171--0.224 for $\mu_w$, with a coefficient correlation of $-0.74$. The four-parameter mechanical alternative gave a marginally higher held-out $R^2=0.588$, insufficient alone to justify doubling the parameter count. In contrast, the seven-parameter empirical shape correlation gave the strongest held-out result ($R^2=0.656$), showing that predictive accuracy and mechanistic parsimony favor different models. None of the fitted interface parameters is an independently measured shear property.
+
+\begin{table}[tb]
+\centering
+\caption{Out-of-condition comparison for 120 accepted experiments and 42 preparation conditions. All models use initial state information to predict the reported critical velocity. Numbers of fitted coefficients appear in parentheses.}
+\label{tab:models}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xrr}
+\toprule
+Model & $R^2$ & RMSE (m/s)\\
+\midrule
+\textbf{Initial section shape, group intercepts (7)} & \textbf{0.656} & \textbf{0.805}\\
+Retained mass power law, group intercepts (7) & 0.593 & 0.876\\
+Common $c_w$, material-specific $\mu_w$ (4) & 0.588 & 0.881\\
+\textbf{Common crown-plane $c_w,\mu_w$ (2)} & \textbf{0.583} & \textbf{0.886}\\
+Material--diameter group means (6) & 0.564 & 0.906\\
+Material-specific $c_w$ and $\mu_w$ (6) & 0.556 & 0.914\\
+Curved, projected drag (2) & 0.541 & 0.930\\
+Curved, redistributed normal load (2) & 0.508 & 0.963\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.88\linewidth]{model_comparison_120.png}
+\caption{Comparison of empirical and mechanistic correlations under the same 42 held-out loading conditions. The initial-shape model has the highest predictive score, whereas the common crown-plane model uses only two fitted coefficients.}
+\label{fig:comparison}
+\end{figure}
+
+The reconstructed contact-pressure and aerodynamic-shear values do not fall exactly on a single line (Fig.~\ref{fig:predict}). Linear regressions performed directly in equivalent stress space within individual powders gave $R^2$ values of 0.063 for biochar, 0.044 for flour and 0.403 for CaO. The coefficients in Eq.~\eqref{eq:mc} were therefore estimated from critical-velocity prediction, and a fitted force relation should not be confused with experimentally measured local yielding.
+
+\subsection{Geometry sensitivity and transferability}
+The reconstructed weight is $m_rg$ and is independent of the assumed bulk density; volume and the inferred axial extent vary as $m_r/\rho_b$, while both frontal and contact areas depend on this inferred extent. The numerical identity between the recorded retained-mass and geometry-estimated mass fields in all 123 source rows remains a data-provenance qualification, despite the experimental definition of the retained mass.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=0.89\linewidth]{Fig5_120.png}
+\caption{(a) Equivalent crown-plane shear and normal stresses calculated from the critical velocity and reconstructed initial geometry. The straight line uses coefficients fitted in the velocity domain, not a separate stress-space regression. (b) Corresponding loading-condition-held-out velocity predictions.}
+\label{fig:predict}
+\end{figure}
+
+The common model achieved held-out MAE $0.709\ms$. Under the fitted force decomposition, the median adhesive contribution was approximately 55\% for biochar, 33\% for flour and 23\% for CaO. These percentages partition modeled resistance, not independently measured forces. The median curvature projection was $\eta=0.954$ (range 0.814--0.987). The complete sensitivity analysis should therefore be interpreted in the context of the assumed contact chord, bulk densities and constant aerodynamic coefficient.
+
+With an entire pipe diameter withheld, the two-parameter model gave $R^2=0.115$ for 21~mm tests and $0.470$ for 31~mm tests. Within most individual material--diameter groups, held-out $R^2$ remained near or below zero, indicating that the pooled correlation captures much of the between-group separation but not every replicate-level variation. The median curvature projection was $\eta=0.955$ (range 0.814--0.987). Explicit curvature projection decreased predictive accuracy under the tested contact-load assumptions and should not be introduced merely because the surface is curved.
+
+\section{DISCUSSION}
+The original six drag--friction diagrams motivated a comparison of the aerodynamic load and resisting force across different materials and pipe sizes. The present crown-plane formulation identifies an economical common correlation, but it does not demonstrate that all deposits fail by basal sliding. Both equivalent stresses contain the same inferred contact area in the denominator, which can itself induce a stress--stress association. Consequently, the held-out velocity predictions provide stronger evidence than linearity of the reconstructed stress plot alone. The stresses are not direct local traction measurements: contact width is inferred from FWHM, and both force estimates depend on the assumed axial footprint.
+
+The common two-parameter model has substantially fewer coefficients than the seven-parameter shape law, but its held-out predictive score is lower. The shape law's advantage is established within the six tested material--diameter groups; transfer to a new material or diameter has not been demonstrated. The four-parameter mechanical formulation improves $R^2$ by less than 0.005, while the six-parameter material formulation performs worse. Within-group correlations remain weak, so the apparent common resistance law should be interpreted alongside density assumptions and uncertainty in $C_D$. The apparent adhesion and friction parameters are therefore best viewed as identifiable combinations within the adopted force balance, not intrinsic constants of biochar, flour and CaO. A physically resolved curved-interface model would require the distribution of normal reactions and shear tractions, while internal Mohr--Coulomb failure would require observed slip surfaces or independent shear tests.
+
+The mass-constrained reconstruction also produces a useful algebraic result: for the adopted self-similar geometry, the retained mass cancels from the reduced critical-velocity equation. This is a geometric property of the model, not proof that loading has no influence on pile stability. Initial shape, deposit packing and the actual footprint may all vary with retained loading, potentially changing the stress distribution and the failure path.
+
+A more fundamental limitation concerns the critical-velocity definition. The experiment summary chooses a state of largest cumulative height reduction, which does not independently establish the first physical collapse. The present paper consequently describes $U_c$ as a \emph{reported} critical value. Re-analysis of the saved time histories with synchronized velocity assignment, event identification and independent tests of bulk density and pipe-interface shear strength would determine whether the candidate two-parameter line represents a physical failure criterion.
+
+\section{CONCLUSIONS}
+The reported critical velocities of 120 accepted wind-tunnel experiments were examined using measured initial transverse sections, the retained-mass field, assumed loose bulk densities and reconstructed curved contact areas. Three investigator-identified erroneous records were omitted from fitting and figures. The reconstruction retains $F_G=m_rg$ and infers volume and axial extent from $m_r/\rho_b$, rather than converting an assumed geometric volume into mass with particle density.
+
+The common crown-tangent Mohr--Coulomb-type criterion gave apparent adhesion $c_w=7.48\Pa$ and friction coefficient $\mu_w=0.202$, with grouped held-out $R^2=0.583$ and RMSE $0.886\ms$. The empirical initial-shape law performed better ($R^2=0.656$, RMSE $0.805\ms$) but required seven fitted coefficients, compared with two for the interface model. Simplified curvature projections and six material-specific mechanical coefficients did not improve generalization over the common two-parameter model.
+
+This correlation represents a parsimonious effective-stress description within the current experimental reconstruction, not a validated universal collapse criterion. The physical meanings of the coefficients remain conditional on density, contact-area geometry and the critical-event selector, which require independent assessment before broader prediction.
+
+\begin{thebibliography}{99}
+\bibitem[Brewer and Levine(2015)]{Brewer2015}
+Brewer, C. E. and Levine, J. (2015), ``Weight or Volume for Handling Biochar and Biomass?'', \textit{The Biochar Journal}, Arbaz, Switzerland, ISSN 2297-1114. https://www.biochar-journal.org/en/ct/71.
+\bibitem[Cares-Pacheco and Falk(2023)]{Cares2023}
+Cares-Pacheco, M. G. and Falk, V. (2023), ``A phenomenological law for complex granular materials from Mohr-Coulomb theory'', \textit{Advanced Powder Technology} 34, 103888. DOI: 10.1016/j.apt.2022.103888.
+\bibitem[Eckhoff and Li(2021)]{Eckhoff2021}
+Eckhoff, R. K. and Li, G. (2021), ``Industrial Dust Explosions. A Brief Review'', \textit{Applied Sciences} 11, 1669. DOI: 10.3390/app11041669.
+\bibitem[Geldart et al.(2006)]{Geldart2006}
+Geldart, D., Abdullah, E. C., Hassanpour, A., Nwoke, L. C. and Wouters, I. (2006), ``Characterization of powder flowability using measurement of angle of repose'', \textit{China Particuology} 4, 104--107. DOI: 10.1016/S1672-2515(07)60247-4.
+\bibitem[Henry and Minier(2014)]{Henry2014}
+Henry, C. and Minier, J.-P. (2014), ``Progress in particle resuspension from rough surfaces by turbulent flows'', \textit{Progress in Energy and Combustion Science} 45, 1--53. DOI: 10.1016/j.pecs.2014.06.001.
+\bibitem[Henry et al.(2023)]{Henry2023}
+Henry, C., Minier, J.-P. and Brambilla, S. (2023), ``Particle resuspension: Challenges and perspectives for future models'', \textit{Physics Reports} 1007, 1--98. DOI: 10.1016/j.physrep.2022.12.005.
+\bibitem[Kostoglou and Konstandopoulos(2000)]{Kostoglou2000}
+Kostoglou, M. and Konstandopoulos, A. G. (2000), ``Particulate deposit shape evolution on cylinders in cross-flow at high Stokes numbers'', \textit{Journal of Aerosol Science} 31, 427--436. DOI: 10.1016/S0021-8502(99)00066-X.
+\bibitem[La Banca della Calce(2019)]{Lime2019}
+La Banca della Calce (2019), ``Quicklime: Product Sheet, powder ($<90\,\mu$m), reported bulk density $850\,\mathrm{kg\,m^{-3}}$. \href{https://www.bancadellacalce.it/calcequalit%C3%A0/product-sheet-quicklime.pdf}{Product data sheet}.
+\bibitem[Pähtz et al.(2020)]{Pahtz2020}
+Pähtz, T., Clark, A. H., Valyrakis, M. and Durán, O. (2020), ``The physics of sediment transport initiation, cessation, and entrainment across aeolian and fluvial environments'', \textit{Reviews of Geophysics} 58, e2019RG000679. DOI: 10.1029/2019RG000679.
+\bibitem[Pordesimo et al.(2009)]{Pordesimo2009}
+Pordesimo, L. O., Onwulata, C. I. and Carvalho, C. W. P. (2009), ``Food Powder Delivery Through a Feeder System: Effect of Physicochemical Properties'', \textit{International Journal of Food Properties} 12, 556--570. DOI: 10.1080/10942910801947748.
+\bibitem[Rabinovich and Kalman(2009)]{Rabinovich2009}
+Rabinovich, E. and Kalman, H. (2009), ``Pickup velocity from particle deposits'', \textit{Powder Technology} 194, 51--57. DOI: 10.1016/j.powtec.2009.03.024.
+
+\end{thebibliography}
+
+\vspace{8pt}
+\clearpage
+\begin{greek}
+\begin{center}
+{\fontsize{12}{13}\selectfont\bfseries ΑΕΡΟΔΥΝΑΜΙΚΗ ΑΠΟΣΤΑΘΕΡΟΠΟΙΗΣΗ ΣΚΟΝΗΣ ΣΕ ΟΡΙΖΟΝΤΙΟΥΣ ΣΩΛΗΝΕΣ:\\ ΠΕΙΡΑΜΑΤΙΚΗ ΔΙΕΡΕΥΝΗΣΗ ΚΑΙ ΣΥΣΧΕΤΙΣΗ ΚΡΙΣΙΜΗΣ ΤΑΧΥΤΗΤΑΣ\par}
+\vspace{2pt}
+{\bfseries Νικολέτα Ιωαννίδου και Κωνσταντίνος Ε. Κακοσίμος\par}
+\end{center}
+\noindent\textbf{Περίληψη.} Διερευνήθηκε η αεροδυναμική αποσταθεροποίηση σωρών βιοάνθρακα, αλευριού σίτου και CaO σε οριζόντιους σωλήνες εξωτερικής διαμέτρου 21 και 31~mm. Από 123 καταγεγραμμένες δοκιμές εξαιρέθηκαν τρεις εσφαλμένες εγγραφές κατόπιν πειραματικού ελέγχου και αναλύθηκαν 120. Η συγκρατούμενη μάζα συνδυάστηκε με εκτιμώμενες πυκνότητες χύδην και την οπτικά μετρούμενη αρχική εγκάρσια διατομή, ώστε να ανακατασκευαστούν ο όγκος, η αξονική έκταση και η επιφάνεια επαφής. Εφαρμόστηκε κριτήριο τύπου Mohr--Coulomb στο εφαπτομενικό επίπεδο της κορυφής, με ισοδύναμες τάσεις από την οπισθέλκουσα και το βάρος της εναπόθεσης. Η κοινή συσχέτιση έδωσε φαινόμενη πρόσφυση $7.48\Pa$ και συντελεστή τριβής 0.202, με $R^2=0.583$ και RMSE $0.886\ms$ κατά την επικύρωση με αποκλεισμό συνθηκών φόρτισης. Η εμπειρική συσχέτιση αρχικού σχήματος εμφάνισε υψηλότερη προβλεπτική ικανότητα ($R^2=0.656$), αλλά απαιτεί επτά παραμέτρους αντί δύο. Οι συντελεστές εξαρτώνται από τις γεωμετρικές και πυκνομετρικές παραδοχές και δεν αποτελούν ανεξάρτητα μετρημένες ιδιότητες Mohr--Coulomb. Η πραγματική έναρξη κατάρρευσης παραμένει μη επαληθευμένη.
+
+\end{greek}
+\end{document}

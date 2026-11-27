@@ -1,0 +1,17 @@
+diagnostic,value
+stress_r2_Biochar,0.06299572224282135
+median_adhesion_share_Biochar,0.5533399600336035
+median_volume_cm3_Biochar,11.400916366
+stress_r2_Plain Flour,0.043840947620451876
+median_adhesion_share_Plain Flour,0.32654192133189747
+median_volume_cm3_Plain Flour,3.636850298333333
+stress_r2_CaO,0.403016750774031
+median_adhesion_share_CaO,0.2258096133249381
+median_volume_cm3_CaO,5.181531092777778
+holdout_diameter_r2_21mm,0.11545340874718601
+holdout_diameter_r2_31mm,0.47033833924271184
+eta_median,0.9537766961241381
+eta_min,0.814141056184524
+eta_max,0.9871364043718117
+axial_full_length_max_mm,177.83731547911216
+common_heldout_mae_ms,0.7092628368165843

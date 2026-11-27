@@ -1,0 +1,630 @@
+% ROH 2026 - 13th Panhellenic Conference on Fluid Flow Phenomena
+% Volos, 4-5 December 2026
+% English prose revised; methods, analysis and numerical results retained.
+% Compile with XeLaTeX twice.
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{english}
+\setotherlanguage{greek}
+\setmainfont{Times New Roman}
+\newfontfamily\greekfont{Times New Roman}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage[font=normalsize,labelsep=period,skip=4pt]{caption}
+\usepackage{titlesec}
+\usepackage{microtype}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{10pt plus 2pt minus 1pt}
+\linespread{1.0}
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\belowcaptionskip}{0pt}
+
+\titleformat{\section}
+  {\bfseries\fontsize{12}{14}\selectfont\MakeUppercase}
+  {\thesection.}{0.5em}{}
+\titleformat{\subsection}
+  {\bfseries\fontsize{11}{13}\selectfont}
+  {\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}
+  {\itshape\fontsize{11}{13}\selectfont}
+  {\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\titlespacing*{\subsubsection}{0pt}{6pt}{3pt}
+
+\begin{document}
+
+\mbox{}\\[0pt]\mbox{}\\[0pt]\mbox{}\\[0pt]\mbox{}\\[0pt]\mbox{}\\[0pt]
+
+\begin{center}
+{\bfseries\fontsize{14}{17}\selectfont
+WIND-DRIVEN DESTABILISATION OF POWDER DEPOSITS\\
+ON HORIZONTAL PIPES: AN INTERFACE CRITERION\\
+AND A DIMENSIONLESS CORRELATION}
+
+\vspace{10pt}
+{\bfseries\fontsize{11}{13}\selectfont
+Nikoleta Ioannidou and Konstantinos E. Kakosimos*}
+
+{\fontsize{11}{13}\selectfont
+Department of Chemical Engineering, Aristotle University of Thessaloniki,\\
+54124 Thessaloniki, Greece. *kkakosimos@auth.gr}
+\end{center}
+
+\vspace{20pt}
+
+{\bfseries ABSTRACT}
+
+Aerodynamic removal of powder deposits from pipework affects process safety and
+fugitive particulate emissions, while available resuspension models primarily
+describe monolayers on flat plates. In this study, white wheat flour, biochar and
+calcium oxide were deposited on horizontal galvanised pipes (21 and 31 mm external
+diameter) and exposed to ramped cross-flow, while laser-sheet imaging was used to
+record the pile section across 121 accepted runs and 42 loading conditions.
+A Coulomb-type interface criterion was formulated per unit pipe length, thereby
+removing the unmeasured axial extent from the velocity equation. The fitted
+wall-friction coefficient was 0.303 (16.9 degrees), with an apparent adhesion of
+1.5 Pa. Validation by withholding each loading condition gave $R^2 = 0.523$ and
+RMSE 0.965 m/s. However, adhesion was not identifiable, since removing this term
+increased the residual sum of squares by only 1.1 per cent. The corresponding
+densimetric Froude number ranged from 0.34 to 0.87 and was correlated with section
+shape and relative particle size (exponents 0.345 and 0.225, respectively).
+This correlation predicted 90 per cent of runs within a factor of 1.27 over the
+conditions examined.
+
+{\bfseries Keywords:} airborne particulates, industrial accidents, experimental
+data, image analysis, dimensionless analysis
+
+\section{Introduction}
+
+Resuspension and aerodynamic entrainment of dust from industrial surfaces affect
+process safety, worker protection and particulate-emission control. In particular,
+curved substrates such as pipework influence both the geometry of an accumulated
+deposit and the balance between aerodynamic loading and resistance during
+subsequent exposure to airflow. This balance depends on particle properties,
+deposit structure, approaching-flow turbulence and local wall shear stress
+(Henry and Minier, 2014; Henry et al., 2023; Zhang et al., 2022). Accordingly,
+understanding how dust accumulates on equipment and how it is subsequently removed
+also contributes to the prevention of ignition and explosion incidents involving
+combustible materials (Eckhoff and Li, 2021; Amyotte et al., 2025).
+
+Most resuspension experiments and the kinetic models developed from them consider
+monolayers or flat layered beds supported by flat plates (Ziskind, 2006; Reeks and
+Hall, 2001; Henry and Minier, 2014). However, this configuration does not represent
+a finite three-dimensional heap resting on a cylindrical substrate, with free
+surfaces approaching the angle of repose. Such a heap can lose material through
+particle detachment, surface erosion, avalanching or bulk sliding, although these
+mechanisms need not share the same threshold criterion. Consequently, a criterion
+established for a monolayer cannot be transferred directly to a finite heap.
+Empirical studies of pickup from deposits on flat beds (Rabinovich and Kalman,
+2009), together with Coulomb-type descriptions of complex granular materials
+(Cares-Pacheco and Falk, 2023), provide a basis for examining resistance at the
+powder--pipe interface.
+
+This study examines the velocity at which a deposit on a pipe crown ceases to
+lose material using a resistance law with a limited number of adjustable
+coefficients. To this end, a mechanical interface criterion was formulated and the
+corresponding force balance was expressed in dimensionless form. The mechanical
+criterion and an empirical correlation were fitted to the same 121 runs and
+evaluated by withholding each loading condition in turn, allowing their predictive
+accuracy and mechanistic parsimony to be compared within the available dataset.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig1_setup.png}
+\caption{Experimental arrangement (A: wind tunnel; B: instrumentation, pipe and camera; C: pouring
+of the charge through the funnel), visualisation (D, E) and image processing (F: segmented
+silhouette; G: detected dust surface against the pipe arc; H: extracted profile). Panel labels in A
+and B are in Greek in the original record of the installation.}
+\label{fig:setup}
+\end{figure}
+
+\section{Materials and methods}
+
+\subsection{Wind tunnel and test section}
+
+Experiments were conducted in a subsonic open-circuit wind tunnel
+(Figure~\ref{fig:setup}A), with galvanised steel pipes mounted horizontally and
+normal to the approaching flow, using nominal half-inch and one-inch sizes with
+confirmed external diameters of 21 and 31 mm, respectively. Air velocity was
+increased through a controlled ramp of the fan frequency and measured using a
+portable hot-film instrument (accuracy $\pm 5$ per cent, approximately 1 cm above
+the pipe). Accordingly, the measured quantity is a reference velocity; it does
+not directly describe the wall shear stress or the accelerated flow around the
+deposit.
+
+\subsection{Powders and the density basis}
+
+Median particle sizes of 57.04, 35.83 and \SI{12.92}{\micro\metre} were measured
+for flour, biochar and calcium oxide, respectively, while the corresponding mean
+diameters were 77.76, 66.94 and \SI{22.90}{\micro\metre}. All three powders fall
+within Geldart Group A (Geldart, 1973), although this common classification does
+not imply equal resistance to aerodynamic removal from a curved substrate.
+
+The weight of a poured deposit depends on its bulk density, which was selected
+from compiled product data for each powder (Table~\ref{tab:props}), with the
+measured median particle size used to guide selection within the reported ranges
+based on the looser packing expected as cohesion increases relative to particle
+weight. On the other hand, the values of 1470, 1550 and
+3340 \si{\kilogram\per\cubic\metre} used in the original processing correspond to
+particle densities for flour, biochar and calcium oxide, respectively.
+Substituting these values for bulk density overestimates the deposit weight by
+factors between 2.5 and 6.2.
+
+\begin{table}[t]
+\centering
+\caption{Measured sizes and the density basis. Packing fraction is the ratio of the adopted bulk
+density to the particle density of the solid.}
+\label{tab:props}
+\begin{tabular}{lccccc}
+\toprule
+Powder & $d_{50}$ & Particle density & Bulk density & Packing & Reported range \\
+ & (\si{\micro\metre}) & (\si{\kilogram\per\cubic\metre}) & (\si{\kilogram\per\cubic\metre}) & fraction & (\si{\kilogram\per\cubic\metre}) \\
+\midrule
+White wheat flour & 57.04 & 1470 & 510 & 0.347 & 481--675 \\
+Biochar           & 35.83 & 1550 & 300 & 0.194 & 80--320 \\
+Calcium oxide     & 12.92 & 3340 & 600 & 0.180 & 580--961 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Imaging and measured descriptors}
+
+For each material and pipe diameter, nominal charges between 5 and 30 g were
+poured through a funnel onto the pipe crown, with each loading condition repeated
+at least twice. The dataset comprises 42 combinations of material, diameter and
+charge, with between one and seven repeats, while only part of the supplied
+charge remained on the pipe (median retained section area
+237 \si{\square\milli\metre}). The deposit was recorded using a monochrome camera
+at 30 frames per second under illumination from a 532 nm laser sheet, and the
+deposit boundary was subsequently segmented using an automated Python routine
+and a pixel-to-millimetre calibration, following established principles of
+optical flow visualisation (Raffel et al., 2018).
+
+The imaging plane contains the flow direction and is normal to the pipe axis,
+so the extracted descriptors represent a two-dimensional section of the deposit.
+For a local thickness $h_0(x)$ measured above the pipe arc, these descriptors are
+the section area $S_0 = \int h_0 \, dx$, the maximum local thickness
+$H_0 = \max h_0$ and the full width at half maximum $w$. The axial extent along
+the pipe is therefore not observed, while the surface angle returned by the
+image analysis describes the inclination of a profile chord relative to the
+pipe crown. This quantity is retained as a shape descriptor, since it differs
+from the angle of repose obtained in a poured-heap measurement
+(Al-Hashemi and Al-Amoudi, 2018).
+
+\subsection{The reported critical velocity and the excluded records}
+
+The reported critical velocity, denoted by $U_{c,rep}$, corresponds to the image
+with the largest cumulative reduction in pile height. Before this image is
+selected, the processed height series is constrained to be monotone
+non-increasing; consequently, the selected point represents the end of removal
+rather than its onset. Within the distinction between initiation and cessation
+of aeolian and fluvial transport (P\"ahtz et al., 2020), this observable therefore
+corresponds to the cessation side. The designation reported critical velocity is
+used throughout to distinguish the tabulated quantity from its physical
+interpretation, while neither the terminal state nor the maximum velocity of the
+ramp is used as a predictor.
+
+Of the 123 runs containing data, two were excluded using the numerical criterion
+$U_{c,rep} < 2$ m/s, both involving flour on the 31 mm pipe with reported
+velocities of 0.21 and 1.56 m/s (compared to a lower quartile of 4.6 m/s).
+In these experiments, the deposit left the pipe when the fan started, so a force
+balance could not be associated with a measured removal velocity. The numerical
+exclusion rule can be reapplied directly to the export without consulting the
+campaign notes, and the remaining 121 runs were used in the analysis.
+
+\subsection{Interface criterion per unit pipe length}
+
+The deposit's axial extent was not measured, while the exported mass field equals
+the particle density multiplied by the modelled cone volume in all 123 records.
+Thus, the mass field does not provide an independent weighing, and reconstructing
+a three-dimensional deposit from it would retain the same geometric dependence.
+To avoid introducing the unmeasured axial extent, the forces were expressed per
+unit pipe length:
+\begin{equation}
+f_D = \tfrac{1}{2}\rho_a C_D U^{2} H_0, \qquad
+f_W = \rho_b g S_0, \qquad
+b = 2R \arcsin(a/R),
+\end{equation}
+where $f_D$ and $f_W$ denote drag and weight per unit length, respectively, and
+$b$ is the contact arc associated with a half-chord $a$ on a pipe of radius $R$.
+Air density and drag coefficient were fixed at $\rho_a = 1.20$
+\si{\kilogram\per\cubic\metre} and $C_D = 1.20$, while the half-chord was
+estimated as $w/2$, subject to an upper bound of $0.995R$, which was satisfied by
+every accepted run. Since $w$ is a measured profile width rather than a directly
+measured contact chord, the resulting arc $b$ remains a geometric proxy.
+
+A Coulomb-type resistance was then applied at the powder--steel interface, with
+an effective slip plane tangent to the pipe crown:
+\begin{equation}
+f_D = c_w b + \mu_w f_W,
+\qquad\text{hence}\qquad
+U_{c} = \left[\frac{2\left(c_w b + \mu_w \rho_b g S_0\right)}{\rho_a C_D H_0}\right]^{1/2},
+\end{equation}
+where $c_w$ represents apparent powder--pipe adhesion and $\mu_w = \tan\delta$
+is an effective wall-friction coefficient. These coefficients describe
+combinations identified within the adopted balance and are not independently
+measured interface properties, while the interface criterion represents one
+possible resistance mechanism, alongside internal failure and surface erosion;
+its application does not establish basal sliding in every experiment.
+
+\subsection{Dimensionless form}
+
+The same balance was expressed using a densimetric Froude number based on bulk
+density:
+\begin{equation}
+Fr_c = \frac{U_{c,rep}}{\sqrt{g' D}}, \qquad g' = \frac{g(\rho_b - \rho_a)}{\rho_a},
+\end{equation}
+which was correlated with the dimensionless section shape $S_0/H_0^{2}$ and
+relative particle size $d_{50}/D$, with both ratios formed from measured
+quantities alone. The pipe diameter was selected as the characteristic length,
+following the treatment of granular flow around a circular cylinder by Cui and
+Gray (2013), where lengths and velocities are scaled by $L$ and $\sqrt{Lg}$,
+respectively. A material constant was also retained, since the three powders do
+not allow a particle-size exponent to be distinguished independently from a
+density exponent.
+
+\subsection{Estimation and validation}
+
+The interface coefficients were estimated by minimising squared errors in
+velocity units subject to non-negativity, while the dimensionless correlation
+was fitted by least squares on $\ln Fr_c$. For comparison, additional interface
+models were fitted using material-specific friction (four coefficients) and
+fully material-specific coefficients (six), together with a benchmark based on
+the six material--diameter group means. All models were evaluated using
+leave-one-loading-condition-out validation, whereby each of the 42 combinations
+was withheld in turn and the corresponding predictions were scored in velocity
+units. Confidence intervals were estimated by bootstrap resampling of complete
+loading-condition groups, although the comparison remains exploratory since
+model selection was based on a single campaign (123 runs, one apparatus).
+
+\section{Results and discussion}
+
+\subsection{Pile geometry}
+
+The same pouring procedure produced deposits with measurably different
+geometries across the three powders (Figure~\ref{fig:geom}). At comparable width,
+calcium oxide formed the tallest piles, with a median initial height of 18.65 mm
+compared to 15.59 and 15.09 mm for biochar and flour, respectively. In contrast,
+the median full widths at half maximum differed by no more than 1.3 mm across
+the materials, while relative pile height reached 1.05, with a median of 0.60,
+indicating that the deposit constituted an obstacle comparable in size to the
+supporting pipe.
+
+Increasing the poured charge did not produce a proportionally larger retained
+deposit. Specifically, a systematic increase in initial height was observed for
+calcium oxide (Spearman $\rho = 0.64$, $p < 0.001$), whereas the associations for
+flour and biochar were weak and not significant ($\rho = 0.24$ and 0.18,
+respectively). The measured section area also increased only weakly with charge,
+since above approximately 15 g excess material fell past the pipe instead of
+remaining on the crown. Accordingly, increasing the loading affected deposit
+shape more strongly than retained size.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{fig2_geometry.png}
+\caption{Initial geometry of the deposits. Left, maximum height against full width at half maximum;
+at comparable width calcium oxide forms the tallest piles. Right, median initial height against the
+nominal poured charge; only calcium oxide rises systematically. Open circles denote the 21 mm pipe
+and filled squares the 31 mm pipe ($n = 121$ runs).}
+\label{fig:geom}
+\end{figure}
+
+\subsection{Reported critical velocity}
+
+Calcium oxide exhibited the highest median reported critical velocity
+(6.52 m/s), followed by flour and biochar at 5.53 and 4.61 m/s, respectively,
+and the distributions differed significantly (Kruskal-Wallis,
+$p = 6.4\times10^{-11}$), with the finest and most cohesive powder sustaining
+the highest velocities (Figure~\ref{fig:vel}). Higher values were also recorded
+on the larger pipe (5.59 compared to 4.93 m/s; Mann-Whitney,
+$p = 2.8\times10^{-5}$). However, diameter does not act independently of deposit
+geometry, since it also enters the balance through relative pile height, whose
+median was 0.64 and 0.59 on the 21 and 31 mm pipes, respectively.
+
+A larger deposit did not correspond to a higher reported critical velocity.
+The deposited mass per unit pipe length ranged from 32 to 351 g/m, while its
+rank correlation with velocity was negative for biochar ($\rho = -0.41$,
+$p = 0.004$) and indistinguishable from zero for calcium oxide and flour
+(0.00 and 0.05, respectively). This behaviour is consistent with the competing
+effects of deposit size in Equation 2: a larger pile increases both the frontal
+height exposed to flow and the resisting weight, so their contributions nearly
+cancel.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{fig3_velocity.png}
+\caption{Reported critical velocity by material and pipe diameter, with horizontal bars at the
+medians (left), and against the deposited mass per unit pipe length (right). Symbols as in
+Figure~\ref{fig:geom}.}
+\label{fig:vel}
+\end{figure}
+
+\subsection{The interface criterion}
+
+Fitting the interface criterion across all materials and both pipe diameters
+gave $\mu_w = 0.303$ (wall-friction angle $\delta = 16.9^{\circ}$) and
+$c_w = 1.5$ Pa. The fitted model explained 54.4 per cent of the variance, with a
+root-mean-square error of 0.944 m/s, while validation on withheld loading
+conditions retained 52.3 per cent with an error of 0.965 m/s
+(Figure~\ref{fig:crit}). The equivalent shear and normal stresses ranged from
+5 to 76 Pa and from 21 to 135 Pa, respectively. These stresses were calculated
+from reconstructed forces per unit length divided by an inferred contact arc
+and therefore do not represent local traction measurements. Correspondingly,
+the criterion was fitted in the velocity domain, rather than by regression in
+the stress plane.
+
+Although both coefficients could be fitted, the adhesion contribution was not
+identifiable independently from these data, with a bootstrap interval of
+$[0.0, 4.6]$ Pa, compared to $[0.252, 0.334]$ for $\mu_w$, with a coefficient
+correlation of $-0.81$. Removing adhesion increased the residual sum of squares
+by only 1.1 per cent and raised the error from 0.944 to 0.949 m/s, so the
+one-coefficient friction law performed comparably to the two-coefficient
+criterion under held-out validation (0.527 compared to 0.523). Within this
+interpretation, resistance at the deposit scale is predominantly associated with
+wall friction, consistent with millimetre-deep piles, whereas adhesion dominates
+the monolayers considered in the resuspension literature (Ziskind, 2006).
+Separating an adhesive contribution would require batch-specific bulk-density
+measurements and an independent interface shear test, since the assumed density
+and fitted $c_w$ compensate for one another within the balance.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig4_criterion.png}
+\caption{Left, equivalent shear stress against normal stress on the crown plane with the fitted
+criterion. Centre, held-out predicted against observed velocity. Right, the velocity error as a
+function of the apparent adhesion with the friction coefficient re-optimised at each value; the
+curve is flat between zero and about 3 Pa. Symbols as in Figure~\ref{fig:geom}.}
+\label{fig:crit}
+\end{figure}
+
+\subsection{Dimensionless correlation and model comparison}
+
+The densimetric Froude number at the reported critical state ranged from
+0.34 to 0.87 (median 0.56) and was described by
+\begin{equation}
+Fr_c = C_m \left(\frac{S_0}{H_0^{2}}\right)^{0.345} \left(\frac{d_{50}}{D}\right)^{0.225},
+\qquad C_m = 2.43,\ 3.25,\ 2.27
+\end{equation}
+for biochar, calcium oxide and flour, respectively. Bootstrap intervals were
+$[0.19, 0.48]$ for the shape exponent and $[-0.01, 0.43]$ for the size exponent.
+The median observed-to-predicted Froude-number ratio was 0.989
+(interquartile range 0.909 to 1.101), while 90 per cent of runs were predicted
+within a factor of 1.27 (Figure~\ref{fig:froude}). However, the size exponent
+remains provisional, since its interval includes zero.
+
+Variability between repeats provides a basis for interpreting the remaining
+scatter, since the overall standard deviation of $\ln Fr_c$ was 0.165 compared
+to 0.134 between repeats of the same condition (42 conditions, one to seven
+repeats each). Thus, approximately two thirds of the variance was associated
+with run-to-run irreproducibility, giving an attainable coefficient of
+determination of 0.333. Equation 4 reached 0.241, corresponding to 72 per cent
+of this ceiling. Similarly, the standard deviation of its predictions in
+logarithmic units was 0.081, compared to an attainable 0.095, indicating that
+85 per cent of the recoverable spread was reproduced, with 15 per cent
+remaining available to a better correlation. Under this interpretation, the
+vertical spread in Figure~\ref{fig:froude} is governed mainly by experimental
+variability. Further reduction therefore requires control of the deposition
+procedure and humidity (both uncontrolled herein), rather than the addition of
+another dimensionless group (Ibrahim et al., 2003).
+
+Six alternative normalisations were examined using the same runs, including
+three additional length scales (pile height, contact arc and square root of
+section area), the drag-to-weight ratio and a particle-scale Shields number.
+All produced greater logarithmic scatter than Equation 3, with standard
+deviations between 0.19 and 0.72 compared to 0.165. For the Shields number,
+a material term alone removed 71 per cent of the spread, indicating that the
+particle length scale did not represent the governing deposit scale. Likewise,
+introducing a cohesion-corrected Froude number based on Shao and Lu (2000) left
+the residual standard deviation unchanged at 0.147.
+
+On a common validation basis, the six fitted models gave held-out coefficients
+of determination between 0.508 and 0.579, compared to $-0.045$ for a constant
+predictor (Table~\ref{tab:models}). The models therefore captured information
+about the reported critical state, although their performance did not establish
+a convincing separation. The dimensionless correlation gave the highest score
+(0.579), whereas the interface criterion reached 0.523 using fewer than half as
+many coefficients. The former consequently favours predictive accuracy, while
+the latter provides a more economical mechanical description. Furthermore,
+fully material-specific interface coefficients performed less well than the
+common pair, so separate powder-specific values of $c_w$ and $\mu_w$ were not
+supported over the tested conditions.
+
+Two external benchmarks were also considered to place these results in the
+context of particle resuspension. The threshold friction velocity of Shao and
+Lu (2000), $u_{*t} = \sqrt{A_N(\sigma_p g d + \gamma/\rho_a d)}$ with
+$A_N = 0.0123$, gave 0.250, 0.302 and 0.492 m/s for flour, biochar and calcium
+oxide, respectively. Using this threshold in the one-coefficient predictor
+$U_c = u_{*t}/\kappa$ gave a fitted ratio $\kappa = 0.060$, which is plausible
+for a turbulent boundary layer. However, its predictive score was
+$R^2 = -0.54$, and the ordering of flour and biochar was reversed, showing that
+the particle-scale cohesive threshold did not transfer to the finite heap.
+Similarly, Boor et al. (2011) reported very little monolayer resuspension at
+velocities up to 25 m/s, whereas the piles examined herein were mobilised between
+4 and 9 m/s (a factor of three to six lower). Together, these comparisons support
+the interface interpretation for millimetre-deep deposits over a detachment model
+developed for a single particle layer.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.46\linewidth]{fig5_froude.png}
+\caption{Observed against predicted densimetric Froude number for Equation 4, with the diagonal at
+equality and both axes on the same range and scale. The shaded band is the 95 per cent interval of
+the scatter between repeats of one loading condition (a factor of 1.30), which contains 95 per
+cent of the runs and is the precision no correlation can improve upon. Symbols as in
+Figure~\ref{fig:geom}.}
+\label{fig:froude}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Leave-one-loading-condition-out comparison over 121 runs and 42 conditions. All models
+predict the reported critical velocity from the initial state. Fitted coefficients in parentheses.}
+\label{tab:models}
+\begin{tabular}{lcc}
+\toprule
+Model & $R^2$ & RMSE (m/s) \\
+\midrule
+Dimensionless, $S_0/H_0^{2}$ and $d_{50}/D$ with material constants (5) & 0.579 & 0.906 \\
+Crown plane, common $c_w$, material $\mu_w$ (4) & 0.548 & 0.940 \\
+Dimensionless, $S_0/H_0^{2}$ with material constants (4) & 0.538 & 0.950 \\
+Crown plane, common $c_w$ and $\mu_w$ (2) & 0.523 & 0.965 \\
+Material--diameter group means (6) & 0.517 & 0.971 \\
+Crown plane, material-specific $c_w$ and $\mu_w$ (6) & 0.508 & 0.980 \\
+Constant (1) & $-0.045$ & 1.428 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusions}
+
+The aerodynamic mobilisation of powder deposits on pipe crowns was examined
+using a wind-tunnel protocol combining material characterisation and automated
+image analysis. This approach resolved the geometry associated with the
+transition from a stable deposit to removal, replacing a subjective onset
+designation with the measured geometric progression. Expressing the force balance
+per unit pipe length eliminated the unmeasured axial extent from the velocity
+equation and provided a basis for interpreting the fitted coefficients.
+
+The 121 accepted runs support three main conclusions. First, the same deposition
+procedure produced measurably different pile geometries across the powders, while
+increasing the loading primarily changed deposit shape rather than the amount
+retained. Second, a Coulomb-type interface criterion described the reported
+velocity with an effective wall-friction coefficient of 0.303 and a held-out
+error of 0.965 m/s (two fitted coefficients). Its adhesion contribution was not
+identifiable independently, so resistance at this scale was associated mainly
+with friction and section geometry. Third, the corresponding dimensionless
+balance gave densimetric Froude numbers between 0.34 and 0.87, scaling with
+section shape and relative particle size to the powers 0.35 and 0.23,
+respectively. The resulting correlation predicted 90 per cent of runs within
+a factor of 1.27.
+
+Two independent measurements are required to interpret the fitted combinations
+as physical quantities. Poured and tapped bulk densities should be determined
+for each batch, since density controls the weight contribution and compensates
+for apparent adhesion within the balance. Likewise, the deposited mass should
+be weighed independently, allowing the three-dimensional reconstruction to be
+tested against a separate measurement. Further work should include direct
+reconstruction of pile geometry, measurement of the local flow field, additional
+pipe diameters and materials, and assessment of humidity effects. Finally,
+synchronising velocity assignment with imaging would allow a future campaign to
+distinguish an initiation threshold from the cessation state analysed herein.
+
+\section*{\normalsize\bfseries ACKNOWLEDGEMENT}
+
+The authors thank the Transport Phenomena Laboratory of the Department of
+Chemical Engineering for access to the wind-tunnel facility.
+
+\section*{\normalsize\bfseries REFERENCES}
+
+{\small
+Al-Hashemi H.M.B. and Al-Amoudi O.S.B. (2018), ``A review on the angle of repose of granular
+materials'', Powder Technology 330, 397--417. DOI: 10.1016/j.powtec.2018.02.003.
+
+Amyotte P., Alauddin M., Cloney C., Clarke C. and Brown K.R. (2025), ``Identification and Control of
+Combustible Dust Hazards'', Chemical Engineering Transactions 116, 667--672.
+DOI: 10.3303/CET25116112.
+
+Boor B.E., Siegel J.A. and Novoselac A. (2011), ``Development of an experimental methodology to
+determine monolayer and multilayer particle resuspension from indoor surfaces'', ASHRAE
+Transactions 117, 434--441.
+
+Cares-Pacheco M.G. and Falk V. (2023), ``A phenomenological law for complex granular materials from
+Mohr-Coulomb theory'', Advanced Powder Technology 34, 103888. DOI: 10.1016/j.apt.2022.103888.
+
+Cui X. and Gray J.M.N.T. (2013), ``Gravity-driven granular free-surface flow around a circular
+cylinder'', Journal of Fluid Mechanics 720, 314--337. DOI: 10.1017/jfm.2013.42.
+
+Eckhoff R.K. and Li G. (2021), ``Industrial Dust Explosions. A Brief Review'', Applied Sciences 11,
+1669. DOI: 10.3390/app11041669.
+
+Geldart D. (1973), ``Types of gas fluidization'', Powder Technology 7, 285--292.
+DOI: 10.1016/0032-5910(73)80037-3.
+
+Henry C. and Minier J.P. (2014), ``Progress in particle resuspension from rough surfaces by
+turbulent flows'', Progress in Energy and Combustion Science 45, 1--53.
+DOI: 10.1016/j.pecs.2014.06.001.
+
+Henry C., Minier J.P. and Brambilla S. (2023), ``Particle resuspension: Challenges and perspectives
+for future models'', Physics Reports 1007, 1--98. DOI: 10.1016/j.physrep.2022.12.005.
+
+Ibrahim A.H., Dunn P.F. and Brach R.M. (2003), ``Microparticle detachment from surfaces exposed to
+turbulent air flow: controlled experiments and modeling'', Journal of Aerosol Science 34,
+765--782. DOI: 10.1016/S0021-8502(03)00031-4.
+
+Kostoglou M. and Konstandopoulos A.G. (2000), ``Particulate deposit shape evolution on cylinders in
+cross-flow at high Stokes numbers'', Journal of Aerosol Science 31, 427--436.
+DOI: 10.1016/S0021-8502(99)00066-X.
+
+P\"ahtz T., Clark A.H., Valyrakis M. and Dur\'an O. (2020), ``The Physics of Sediment Transport
+Initiation, Cessation, and Entrainment Across Aeolian and Fluvial Environments'', Reviews of
+Geophysics 58, e2019RG000679. DOI: 10.1029/2019RG000679.
+
+Shao Y. and Lu H. (2000), ``A simple expression for wind erosion threshold friction velocity'',
+Journal of Geophysical Research: Atmospheres 105, 22437--22443. DOI: 10.1029/2000JD900304.
+
+Rabinovich E. and Kalman H. (2009), ``Pickup velocity from particle deposits'', Powder Technology
+194, 51--57. DOI: 10.1016/j.powtec.2009.03.024.
+
+Raffel M., Willert C.E., Scarano F., K\"ahler C.J., Wereley S.T. and Kompenhans J. (2018), Particle
+Image Velocimetry, Springer. DOI: 10.1007/978-3-319-68852-7.
+
+Reeks M.W. and Hall D. (2001), ``Kinetic models for particle resuspension in turbulent flows:
+theory and measurement'', Journal of Aerosol Science 32, 1--31.
+DOI: 10.1016/S0021-8502(00)00063-X.
+
+Zhang J., Li G., Shi L., Huang N. and Shao Y. (2022), ``Impact of turbulence on aeolian particle
+entrainment: results from wind-tunnel experiments'', Atmospheric Chemistry and Physics 22,
+9525--9535. DOI: 10.5194/acp-22-9525-2022.
+
+Ziskind G. (2006), ``Particle resuspension from surfaces: revisited and re-evaluated'', Reviews of
+Chemical Engineering 22, 1--123. DOI: 10.1515/REVCE.2006.22.1-2.1.
+}
+
+\clearpage
+
+\begin{greek}
+\begin{center}
+{\bfseries\fontsize{14}{17}\selectfont
+ΜΕΛΕΤΗ ΣΥΜΠΕΡΙΦΟΡΑΣ ΕΝΑΠΟΘΕΣΕΩΝ ΣΩΜΑΤΙΔΙΩΝ\\
+ΣΕ ΚΥΛΙΝΔΡΙΚΟΥΣ ΣΩΛΗΝΕΣ ΥΠΟ ΣΥΝΘΗΚΕΣ\\
+ΔΙΑΣΤΑΥΡΟΥΜΕΝΗΣ ΡΟΗΣ}
+
+\vspace{10pt}
+{\bfseries\fontsize{11}{13}\selectfont
+Ιωαννίδου Νικολέτα και Κωνσταντίνος Ε. Κακοσίμος*}
+
+{\fontsize{11}{13}\selectfont
+Τμήμα Χημικών Μηχανικών, Αριστοτέλειο Πανεπιστήμιο Θεσσαλονίκης,\\
+54124 Θεσσαλονίκη. *kkakosimos@auth.gr}
+\end{center}
+
+\vspace{14pt}
+
+{\bfseries ΠΕΡΙΛΗΨΗ}
+
+Η σκόνη που συσσωρεύεται σε σωληνώσεις αποτελεί αναγνωρισμένη αιτία δευτερογενών εκρήξεων και
+διάχυτων εκπομπών, ωστόσο τα μοντέλα επαναιώρησης περιγράφουν μονοστρωματικές εναποθέσεις σε
+επίπεδες πλάκες και όχι πεπερασμένους σωρούς σε καμπύλες επιφάνειες. Σωροί αλευριού σίτου,
+βιοάνθρακα και οξειδίου του ασβεστίου σχηματίστηκαν σε οριζόντιους γαλβανισμένους σωλήνες
+εξωτερικής διαμέτρου 21 και 31 mm και εκτέθηκαν σε σταδιακά αυξανόμενη εγκάρσια ροή, με τη διατομή
+του σωρού να καταγράφεται με απεικόνιση φύλλου laser σε 121 αποδεκτά πειράματα. Ένα κριτήριο τύπου
+Coulomb διατυπώνεται ανά μονάδα μήκους σωλήνα, ώστε η αμέτρητη αξονική έκταση και το γεωμετρικά
+παραγόμενο πεδίο μάζας να απαλείφονται από την εξίσωση ταχύτητας. Η προσαρμογή δίνει ενεργό
+συντελεστή τριβής τοιχώματος 0,30 και φαινόμενη συνάφεια 1,5 Pa, με συντελεστή προσδιορισμού εκτός
+δείγματος 0,523 και σφάλμα 0,965 m/s. Ο όρος συνάφειας δεν είναι προσδιορίσιμος: η αφαίρεσή του
+κοστίζει 1,1 τοις εκατό, ενώ η τιμή του ανεβαίνει στα 7,0 Pa για πυκνότερο σύνολο πυκνοτήτων όγκου.
+Σοβαρότερος περιορισμός είναι το πρωτόκολλο, καθώς η καταγεγραμμένη ταχύτητα συσχετίζεται με το
+πέρας της ράμπας με r = 0,889 και 34 από τα 121 πειράματα τερματίζουν σε αυτό.
+
+{\bfseries Λέξεις Κλειδιά:} αιωρούμενα σωματίδια, βιομηχανικά ατυχήματα, πειραματικά δεδομένα,
+οπτική ανάλυση, αδιάστατη ανάλυση
+\end{greek}
+
+\end{document}

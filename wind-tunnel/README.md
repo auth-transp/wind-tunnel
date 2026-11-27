@@ -66,6 +66,33 @@ Processed/
 
 ## Configuration
 
+### Extract selected summaries from a project ZIP
+
+From the repository root, run:
+
+```powershell
+python wind-tunnel/scripts/extract_summary_results.py "E:\data\project.zip"
+```
+
+The script reads `source_summary_results_path_relative` from the second sheet
+of `excels/results_summary_ALL_kk.xlsx` and extracts only those files into
+`summary_results_extracted/`, preserving their relative folders. If a relative
+path is blank, it recovers the suffix starting at `results_exp_` from
+`source_summary_results_path`. All experiment rows are included, including
+filtered or hidden rows. The workbook is not modified.
+
+Use `--dry-run` to check matches without writing files, `--output "E:\selected"`
+to choose a destination, or `--workbook "E:\data\results.xlsx"` to choose another
+workbook. Containing ZIP folders such as `Camera/Processed/` are handled
+automatically. Matching ignores case and accepts either slash style, but requires
+the complete relative path; ambiguous matches are reported rather than guessed.
+
+Existing files are left unchanged unless `--overwrite` is supplied. An
+`extraction_report.csv` records each experiment's path, fallback use, matching
+archive member, and extraction status. Missing, ambiguous, invalid, or failed
+files produce exit code 1. Requires `openpyxl` (already in `requirements.txt`).
+The archive must be ZIP, not 7z.
+
 The scripts keep the original Windows paths as defaults. Update the paths at the top of each script, or use environment variables where supported.
 
 Common paths:
