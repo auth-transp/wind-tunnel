@@ -1,12 +1,17 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Extract only experiment summary files listed on the workbook's second sheet.
 
 Usage (from the repository root):
-    python wind-tunnel/scripts/extract_summary_results.py "D:/data/project.zip"
-    python wind-tunnel/scripts/extract_summary_results.py "D:/data/project.zip" --dry-run
+    python wind-tunnel/scripts/extract_summary_results.py "processed/Processed.7z"
+    python wind-tunnel/scripts/extract_summary_results.py "processed/Processed.7z" --dry-run
 
-Requires openpyxl: python -m pip install openpyxl
-The workbook is read only. ZIP contents are indexed without extracting them.
+Requires:
+    - openpyxl: python -m pip install openpyxl
+    - 7-Zip CLI (7z/7za/7zz on PATH or installed in Program Files), or py7zr
+      as a Python fallback: python -m pip install py7zr
+
+The workbook is read-only. Archive contents are indexed without extracting, and
+all selected files are extracted in a single pass (important for solid .7z archives).
 """
 
 from __future__ import annotations
@@ -16,15 +21,32 @@ import csv
 from collections import Counter, defaultdict
 from pathlib import Path, PureWindowsPath
 import shutil
+import subprocess
 import sys
 import tempfile
-from zipfile import BadZipFile, ZipFile
 
 
 PATH_COLUMN = "source_summary_results_path_relative"
 SOURCE_COLUMN = "source_summary_results_path"
-DEFAULT_WORKBOOK = Path(__file__).resolve().parents[2] / "excels/results_summary_ALL_kk.xlsx"
 REPORT_NAME = "extraction_report.csv"
+
+
+class ArchiveError(RuntimeError):
+    """Raised when a .7z archive cannot be listed or extracted."""
+
+
+def _default_workbook() -> Path:
+    """Locate excels/results_summary_ALL_kk.xlsx upward from this script."""
+    relative = Path("excels") / "results_summary_ALL_kk.xlsx"
+    script_dir = Path(__file__).resolve().parent
+    for parent in (script_dir, *script_dir.parents):
+        candidate = parent / relative
+        if candidate.is_file():
+            return candidate
+    return script_dir.parent / relative
+
+
+DEFAULT_WORKBOOK = _default_workbook()
 
 
 def relative_path(value: object) -> str:
@@ -45,6 +67,155 @@ def fallback_path(value: object) -> str:
     if len(starts) != 1:
         raise ValueError("Cannot identify a unique results_exp_ folder in the source path")
     return relative_path("/".join(parts[starts[0]:]))
+
+
+def find_7z_executable(override: Path | None = None) -> str | None:
+    """Locate a 7-Zip CLI executable if available."""
+    if override is not None:
+        resolved = shutil.which(str(override)) or (str(override) if override.is_file() else None)
+        if not resolved:
+            raise ArchiveError(f"7-Zip executable not found: {override}")
+        return resolved
+    for name in ("7z", "7zz", "7za"):
+        found = shutil.which(name)
+        if found:
+            return found
+    for candidate in (
+        Path(r"C:\Program Files\7-Zip\7z.exe"),
+        Path(r"C:\Program Files (x86)\7-Zip\7z.exe"),
+    ):
+        if candidate.is_file():
+            return str(candidate)
+    return None
+
+
+def _is_directory_entry(entry: dict[str, str]) -> bool:
+    if entry.get("Folder") == "+":
+        return True
+    attrs = entry.get("Attributes", "")
+    if not attrs:
+        return False
+    tokens = attrs.split()
+    return "D" in tokens[0] or any(len(tok) == 10 and tok.startswith("d") for tok in tokens)
+
+
+def _parse_slt_block(lines: list[str]) -> dict[str, str]:
+    entry: dict[str, str] = {}
+    for line in lines:
+        key, sep, value = line.partition(" = ")
+        if sep:
+            entry[key] = value
+        elif line.endswith(" ="):
+            entry[line[:-2]] = ""
+    return entry
+
+
+def _list_7z_cli(seven_zip: str, archive_path: Path) -> list[str]:
+    proc = subprocess.run(
+        [seven_zip, "l", "-slt", "-sccUTF-8", "-p", "--", str(archive_path)],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout).strip() or f"7z exited with code {proc.returncode}"
+        raise ArchiveError(detail)
+
+    lines = [line.rstrip("\r\n") for line in proc.stdout.splitlines()]
+    try:
+        sep_index = lines.index("----------")
+    except ValueError as exc:
+        raise ArchiveError("Unexpected output from 7z while listing archive") from exc
+
+    header_lines = lines[:sep_index]
+    header = _parse_slt_block(header_lines)
+    archive_type = header.get("Type", "")
+    if archive_type and archive_type.casefold() != "7z":
+        raise ArchiveError(f"Expected a .7z archive, got {archive_type!r}")
+
+    members: list[str] = []
+    block: list[str] = []
+    for line in lines[sep_index + 1:]:
+        if not line:
+            if block:
+                entry = _parse_slt_block(block)
+                path = entry.get("Path")
+                if path and not _is_directory_entry(entry):
+                    members.append(path)
+                block = []
+        else:
+            block.append(line)
+    if block:
+        entry = _parse_slt_block(block)
+        path = entry.get("Path")
+        if path and not _is_directory_entry(entry):
+            members.append(path)
+    return members
+
+
+def _extract_7z_cli(
+    seven_zip: str, archive_path: Path, members: list[str], extract_root: Path, listfile: Path
+) -> None:
+    if any("*" in member or "?" in member for member in members):
+        raise ArchiveError("Archive member names containing wildcard characters (* or ?) are not supported by 7z listfiles")
+    listfile.write_text("\n".join(members) + "\n", encoding="utf-8")
+    proc = subprocess.run(
+        [
+            seven_zip,
+            "x",
+            "-y",
+            "-bd",
+            "-bb0",
+            "-scsUTF-8",
+            "-sccUTF-8",
+            "-p",
+            f"-o{extract_root}",
+            f"-i@{listfile}",
+            "--",
+            str(archive_path),
+        ],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+    )
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout).strip() or f"7z exited with code {proc.returncode}"
+        raise ArchiveError(detail)
+
+
+def _import_py7zr():
+    try:
+        import py7zr
+    except ImportError as exc:
+        raise ArchiveError(
+            "7-Zip CLI (7z) was not found and py7zr is not installed. "
+            "Install 7-Zip (or pass --7z-bin), or run: python -m pip install py7zr"
+        ) from exc
+    return py7zr
+
+
+def _list_py7zr(archive_path: Path) -> list[str]:
+    py7zr = _import_py7zr()
+    try:
+        with py7zr.SevenZipFile(archive_path, mode="r") as archive:
+            return [info.filename for info in archive.list() if not info.is_directory]
+    except Exception as exc:
+        raise ArchiveError(str(exc)) from exc
+
+
+def _extract_py7zr(archive_path: Path, members: list[str], extract_root: Path) -> None:
+    py7zr = _import_py7zr()
+    try:
+        with py7zr.SevenZipFile(archive_path, mode="r") as archive:
+            archive.extract(path=extract_root, targets=members)
+    except Exception as exc:
+        raise ArchiveError(str(exc)) from exc
 
 
 def read_requests(workbook: Path) -> list[dict]:
@@ -74,9 +245,15 @@ def read_requests(workbook: Path) -> list[dict]:
             source = cell(SOURCE_COLUMN)
             if not any(v is not None and str(v).strip() for v in (experiment, raw, source)):
                 continue
-            record = dict(sheet_row=row_number, experiment_id=experiment or "",
-                          relative_path="", path_source=PATH_COLUMN,
-                          archive_member="", status="", detail="")
+            record = dict(
+                sheet_row=row_number,
+                experiment_id="" if experiment is None else str(experiment).strip(),
+                relative_path="",
+                path_source=PATH_COLUMN,
+                archive_member="",
+                status="",
+                detail="",
+            )
             try:
                 if raw is not None and str(raw).strip():
                     record["relative_path"] = relative_path(raw)
@@ -99,74 +276,117 @@ def read_requests(workbook: Path) -> list[dict]:
         book.close()
 
 
-def extract(zip_path: Path, workbook: Path, output: Path, *, dry_run=False, overwrite=False) -> int:
+def extract(
+    archive_path: Path,
+    workbook: Path,
+    output: Path,
+    *,
+    dry_run: bool = False,
+    overwrite: bool = False,
+    seven_zip_bin: Path | None = None,
+) -> int:
+    if not archive_path.is_file():
+        raise FileNotFoundError(f"Archive not found: {archive_path}")
     requests = read_requests(workbook)
     output = output.resolve()
-    with ZipFile(zip_path) as archive:
-        # Index names only. A containing folder such as Camera/Processed/ is allowed.
-        by_filename = defaultdict(list)
-        for member in archive.infolist():
-            if member.is_dir():
-                continue
-            try:
-                normalized = relative_path(member.filename).casefold()
-            except ValueError:
-                continue
-            by_filename[normalized.rsplit("/", 1)[-1]].append((normalized, member))
+    seven_zip = find_7z_executable(seven_zip_bin)
 
-        handled = {}
-        for record in requests:
-            if record["status"]:
-                continue
-            path = record["relative_path"]
-            key = path.casefold()
-            candidates = [member for name, member in by_filename[key.rsplit("/", 1)[-1]]
-                          if name == key or name.endswith("/" + key)]
-            if len(candidates) != 1:
-                record.update(status="missing" if not candidates else "ambiguous",
-                              detail="No matching archive member" if not candidates else
-                              "Multiple matching members: " + "; ".join(m.filename for m in candidates))
-                continue
-            member = candidates[0]
-            record["archive_member"] = member.filename
-            if key in handled:
-                record.update(status="duplicate", detail=f"Same path as worksheet row {handled[key]}")
-                continue
-            handled[key] = record["sheet_row"]
-            destination = output.joinpath(*path.split("/"))
-            resolved = destination.resolve()
-            if not resolved.is_relative_to(output) or resolved == output / REPORT_NAME:
-                record.update(status="invalid_path", detail="Destination escapes output or conflicts with report")
-                continue
-            if destination.exists() and not overwrite:
-                record.update(status="exists", detail="Left existing file unchanged; use --overwrite to replace")
-                continue
-            if dry_run:
-                record["status"] = "would_extract"
-                continue
-            temporary = None
+    raw_members = _list_7z_cli(seven_zip, archive_path) if seven_zip else _list_py7zr(archive_path)
+
+    # Index names only. A containing folder such as Camera/Processed/ is allowed.
+    by_filename: dict[str, list[tuple[str, str]]] = defaultdict(list)
+    for member in raw_members:
+        try:
+            normalized = relative_path(member).casefold()
+        except ValueError:
+            continue
+        by_filename[normalized.rsplit("/", 1)[-1]].append((normalized, member))
+
+    handled: dict[str, int] = {}
+    to_extract: list[tuple[dict, Path]] = []
+    for record in requests:
+        if record["status"]:
+            continue
+        path = record["relative_path"]
+        key = path.casefold()
+        candidates = [
+            member
+            for name, member in by_filename[key.rsplit("/", 1)[-1]]
+            if name == key or name.endswith("/" + key)
+        ]
+        if len(candidates) != 1:
+            record.update(
+                status="missing" if not candidates else "ambiguous",
+                detail=(
+                    "No matching archive member"
+                    if not candidates
+                    else "Multiple matching members: " + "; ".join(candidates)
+                ),
+            )
+            continue
+        member = candidates[0]
+        record["archive_member"] = member
+        if key in handled:
+            record.update(status="duplicate", detail=f"Same path as worksheet row {handled[key]}")
+            continue
+        handled[key] = record["sheet_row"]
+        destination = output.joinpath(*path.split("/"))
+        resolved = destination.resolve()
+        if not resolved.is_relative_to(output) or resolved == output / REPORT_NAME:
+            record.update(status="invalid_path", detail="Destination escapes output or conflicts with report")
+            continue
+        if destination.exists() and not overwrite:
+            record.update(status="exists", detail="Left existing file unchanged; use --overwrite to replace")
+            continue
+        if destination.is_dir():
+            record.update(status="error", detail="Destination is an existing directory")
+            continue
+        if dry_run:
+            record["status"] = "would_extract"
+            continue
+        to_extract.append((record, destination))
+
+    if to_extract:
+        output.mkdir(parents=True, exist_ok=True)
+        # Extract all selected files in a single pass into a staging directory on the
+        # same volume so solid .7z blocks are decompressed once and moves are atomic.
+        with tempfile.TemporaryDirectory(dir=output, prefix=".extract-stage-") as staging:
+            staging_path = Path(staging)
+            extract_root = staging_path / "files"
+            extract_root.mkdir()
+            members = [record["archive_member"] for record, _ in to_extract]
             try:
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                # Stream just this member; a temporary file avoids partial CSV outputs.
-                with archive.open(member) as source, tempfile.NamedTemporaryFile(
-                    dir=destination.parent, prefix=".extract-", delete=False
-                ) as target:
-                    temporary = Path(target.name)
-                    shutil.copyfileobj(source, target, length=1024 * 1024)
-                temporary.replace(destination)
-                record["status"] = "extracted"
-            except (OSError, RuntimeError, BadZipFile, NotImplementedError) as exc:
-                record.update(status="error", detail=str(exc))
-            finally:
-                if temporary is not None and temporary.exists():
-                    temporary.unlink()
+                if seven_zip:
+                    _extract_7z_cli(
+                        seven_zip, archive_path, members, extract_root, staging_path / "members.txt"
+                    )
+                else:
+                    _extract_py7zr(archive_path, members, extract_root)
+            except (OSError, ArchiveError) as exc:
+                for record, _ in to_extract:
+                    record.update(status="error", detail=str(exc))
+            else:
+                for record, destination in to_extract:
+                    staged = extract_root.joinpath(*relative_path(record["archive_member"]).split("/"))
+                    if not staged.is_file():
+                        record.update(status="error", detail="Archive member was not extracted")
+                        continue
+                    try:
+                        destination.parent.mkdir(parents=True, exist_ok=True)
+                        staged.replace(destination)
+                        record["status"] = "extracted"
+                    except OSError as exc:
+                        record.update(status="error", detail=str(exc))
 
     counts = Counter(r["status"] for r in requests)
     print("; ".join(f"{status}: {count}" for status, count in sorted(counts.items())))
     for record in requests:
         if record["status"] in {"missing", "ambiguous", "invalid_path", "error"}:
-            print(f"Row {record['sheet_row']} ({record['experiment_id']}): "
-                  f"{record['status']}: {record['relative_path']} {record['detail']}", file=sys.stderr)
+            print(
+                f"Row {record['sheet_row']} ({record['experiment_id']}): "
+                f"{record['status']}: {record['relative_path']} {record['detail']}",
+                file=sys.stderr,
+            )
     if not dry_run:
         output.mkdir(parents=True, exist_ok=True)
         report = output / REPORT_NAME
@@ -184,20 +404,41 @@ def extract(zip_path: Path, workbook: Path, output: Path, *, dry_run=False, over
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("archive", type=Path, help="Project ZIP file (not a .7z archive)")
-    parser.add_argument("--workbook", type=Path, default=DEFAULT_WORKBOOK,
-                        help="Excel workbook; defaults to excels/results_summary_ALL_kk.xlsx in this repository")
-    parser.add_argument("--output", type=Path, default=Path("summary_results_extracted"),
-                        help="Destination folder (default: summary_results_extracted)")
+    parser.add_argument("archive", type=Path, help="Project .7z archive")
+    parser.add_argument(
+        "--workbook",
+        type=Path,
+        default=DEFAULT_WORKBOOK,
+        help="Excel workbook; defaults to excels/results_summary_ALL_kk.xlsx in this repository",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path("summary_results_extracted"),
+        help="Destination folder (default: summary_results_extracted)",
+    )
     parser.add_argument("--dry-run", action="store_true", help="Check matches without writing files")
     parser.add_argument("--overwrite", action="store_true", help="Replace existing selected files")
+    parser.add_argument(
+        "--7z-bin",
+        dest="seven_zip_bin",
+        type=Path,
+        default=None,
+        help="Path to the 7z executable (auto-detected if omitted)",
+    )
     args = parser.parse_args()
     if args.archive.resolve() == args.workbook.resolve():
         parser.error("The archive and workbook must be different files")
     try:
-        return extract(args.archive, args.workbook, args.output,
-                       dry_run=args.dry_run, overwrite=args.overwrite)
-    except (OSError, ValueError, BadZipFile) as exc:
+        return extract(
+            args.archive,
+            args.workbook,
+            args.output,
+            dry_run=args.dry_run,
+            overwrite=args.overwrite,
+            seven_zip_bin=args.seven_zip_bin,
+        )
+    except (OSError, ValueError, ArchiveError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 

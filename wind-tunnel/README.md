@@ -66,12 +66,12 @@ Processed/
 
 ## Configuration
 
-### Extract selected summaries from a project ZIP
+### Extract selected summaries from a project 7z archive
 
 From the repository root, run:
 
 ```powershell
-python wind-tunnel/scripts/extract_summary_results.py "E:\data\project.zip"
+python wind-tunnel/scripts/extract_summary_results.py "E:\data\Processed.7z"
 ```
 
 The script reads `source_summary_results_path_relative` from the second sheet
@@ -83,15 +83,18 @@ filtered or hidden rows. The workbook is not modified.
 
 Use `--dry-run` to check matches without writing files, `--output "E:\selected"`
 to choose a destination, or `--workbook "E:\data\results.xlsx"` to choose another
-workbook. Containing ZIP folders such as `Camera/Processed/` are handled
+workbook. Containing archive folders such as `Camera/Processed/` are handled
 automatically. Matching ignores case and accepts either slash style, but requires
 the complete relative path; ambiguous matches are reported rather than guessed.
 
 Existing files are left unchanged unless `--overwrite` is supplied. An
 `extraction_report.csv` records each experiment's path, fallback use, matching
 archive member, and extraction status. Missing, ambiguous, invalid, or failed
-files produce exit code 1. Requires `openpyxl` (already in `requirements.txt`).
-The archive must be ZIP, not 7z.
+files produce exit code 1. Requires `openpyxl` (already in `requirements.txt`)
+and the 7-Zip CLI (`7z` on `PATH` or in `C:\Program Files\7-Zip`; use `--7z-bin`
+to point elsewhere). Without 7-Zip, `pip install py7zr` is used as a fallback.
+The archive must be `.7z`, not ZIP. All selected files are extracted in a single
+pass, which matters for large solid archives.
 
 The scripts keep the original Windows paths as defaults. Update the paths at the top of each script, or use environment variables where supported.
 
