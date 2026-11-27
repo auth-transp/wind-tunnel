@@ -1,0 +1,11 @@
+term,coefficient_log_space
+intercept,3.1211114276329357
+material_CaO,0.5351852850655452
+material_Plain_Flour,0.12553338796965208
+pipe_half_inch,-0.7340798801469526
+log_mass_on_pipe,-0.5437940169888207
+log_H_over_D,1.2649345947814035
+log_fwhm_over_D,0.18520290598774242
+angle_scaled,-0.30774406605051874
+R2_original_U_space,0.5877060394894972
+RMSE_m_per_s,0.9272366329079521

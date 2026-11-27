@@ -6,7 +6,7 @@ venv/
 
 # Local experiment data and outputs
 recordings/
-Processed/
+Processed/Processed.7z
 results_*/
 *.tif
 *.tiff
