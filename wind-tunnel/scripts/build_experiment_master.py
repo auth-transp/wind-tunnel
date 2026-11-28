@@ -6,10 +6,44 @@ This script reads the `summary_results_<experiment_id>.csv` files produced by
 `compute_pile_forces_angle_based.py` and collapses each experiment into one row.
 The resulting table is easier to use for thesis plots, parameter comparisons,
 and nondimensional analysis.
+
+Critical-point definition (changed)
+-----------------------------------
+The critical frame is now the COLLAPSE EVENT: the largest single frame-to-frame
+decrease of the unsmoothed height `raw_max_height_mm`. The previous definition
+-- largest cumulative loss of the smoothed height `max_height_mm`, ties broken
+towards the lowest wind speed -- is retained under the `legacy_critical_*`
+prefix so earlier tables remain comparable.
+
+The change is required by the measurements. The deposit does not erode
+progressively: in 111 of the 123 runs more than 80 per cent of the total height
+loss occurs in one frame-to-frame step, and the median run has exactly one drop
+event above 2 per cent of the initial height. `max_height_mm` is produced in
+`process_dust_pile_from_geometry.py` by a width-5 rolling median followed by
+isotonic non-increasing regression, which erases a collapse falling in the last
+frames of a run. In 13 of 123 runs the smoothed series then misses more than
+20 per cent of the height loss actually observed, and the tie-break returns the
+earliest frame carrying an early measurement fluctuation. For `exp_f_1_30_1`
+that produced a reported critical velocity of 0.207 m/s against an observed
+collapse at 6.98 m/s.
+
+Columns added alongside the critical block:
+
+* `critical_velocity_bracket_ms` -- the wind-speed interval between the last
+  pre-collapse frame and the collapse frame, i.e. the velocity resolution with
+  which that run's threshold was measured;
+* `residual_height_fraction` -- the height fraction surviving the collapse;
+* `collapse_share_of_total_loss` and `collapse_event_count` -- abruptness
+  diagnostics, so runs where a single-event definition is least safe can be
+  reviewed.
+
+`extract_collapse_events.py` performs the same detection standalone, together
+with the validation statistics and the diagnostic figure.
 """
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -21,9 +55,16 @@ import pandas as pd
 # Configuration
 # =============================================================================
 
-BASE_OUT_DIR = Path(r"E:\Ioannidou_Camera_recordings\Camera\Processed")
+# BASE_OUT_DIR is the folder holding the results_<experiment> folders. It can be
+# overridden with the BASE_OUT_DIR environment variable so the script runs
+# against the extracted copy committed under processed/summary_results_extracted
+# as well as against the full acquisition drive. OUT_DIR follows it unless
+# MASTER_OUT_DIR is set.
+BASE_OUT_DIR = Path(os.environ.get(
+    "BASE_OUT_DIR", r"E:\Ioannidou_Camera_recordings\Camera\Processed"))
 METHOD_DIR_EXACT = "method_canny_outermost_column_INTENSITYRISE_STRICT_TEMPORAL_LOCK_NO_REFRESH"
-OUT_DIR = BASE_OUT_DIR / "META_FAST_ONE_PARAMETER_ANALYSIS"
+OUT_DIR = Path(os.environ.get(
+    "MASTER_OUT_DIR", BASE_OUT_DIR / "META_FAST_ONE_PARAMETER_ANALYSIS"))
 
 # This is the actual loading remaining on the pipe, estimated from the first
 # force-processed frame. It is intentionally not the nominal funnel mass.
@@ -120,12 +161,19 @@ def add_summary_values(row: Dict[str, object], prefix: str, df: pd.DataFrame, co
         row[f"min_{prefix}"] = min_finite(df[column])
 
 
-def choose_critical_row(df: pd.DataFrame) -> pd.Series:
+# A frame-to-frame height drop of this fraction of the initial height counts
+# as a distinct failure event.
+EVENT_DROP_FRACTION = 0.02
+
+
+def choose_legacy_critical_row(df: pd.DataFrame) -> pd.Series:
     """
     Select the critical frame as the largest cumulative loss of pile height.
 
     If several frames have the same height loss, the frame with the lower wind
-    speed is selected.
+    speed is selected. This is the definition used before the collapse-event
+    revision; it is retained so earlier master tables remain comparable, but it
+    is unsafe on the smoothed height series (see the module docstring).
     """
     height_col = None
     for column in ["max_height_mm", "max_height_smooth_mm", "raw_max_height_mm", "max_height_px"]:
@@ -153,6 +201,75 @@ def choose_critical_row(df: pd.DataFrame) -> pd.Series:
         tied = tied.sort_values("_wind_for_tie", na_position="last")
 
     return tied.iloc[0]
+
+
+def choose_critical_row(df: pd.DataFrame) -> pd.Series:
+    """
+    Select the critical frame as the deposit collapse event.
+
+    The collapse is the largest single frame-to-frame decrease of the
+    UNSMOOTHED height, so that a step occurring in the final frames is not
+    removed by the rolling median applied upstream. The frame returned is the
+    one AT the collapse, i.e. the first frame showing the reduced deposit, so
+    its wind speed is the velocity at which the deposit failed.
+    """
+    height_col = None
+    for column in ["raw_max_height_mm", "raw_max_height_px", "max_height_mm"]:
+        if column in df.columns:
+            height_col = column
+            break
+
+    if height_col is None:
+        return df.iloc[-1]
+
+    ordered = df.sort_values("frame") if "frame" in df.columns else df
+    heights = pd.to_numeric(ordered[height_col], errors="coerce").to_numpy(dtype=float)
+    if len(heights) < 2 or not np.isfinite(heights[0]) or heights[0] <= 0:
+        return ordered.iloc[-1]
+
+    drops = -np.diff(heights / heights[0])
+    if not np.isfinite(drops).any():
+        return ordered.iloc[-1]
+
+    return ordered.iloc[int(np.nanargmax(drops)) + 1]
+
+
+def collapse_event_metrics(df: pd.DataFrame) -> Dict[str, object]:
+    """
+    Describe the collapse event: its velocity bracket, residual and abruptness.
+    """
+    blank = {
+        "critical_velocity_bracket_ms": np.nan,
+        "residual_height_fraction": np.nan,
+        "collapse_share_of_total_loss": np.nan,
+        "collapse_event_count": np.nan,
+        "frames_after_collapse": np.nan,
+    }
+    if "raw_max_height_mm" not in df.columns:
+        return blank
+
+    ordered = df.sort_values("frame") if "frame" in df.columns else df
+    heights = pd.to_numeric(ordered["raw_max_height_mm"], errors="coerce").to_numpy(dtype=float)
+    if len(heights) < 2 or not np.isfinite(heights[0]) or heights[0] <= 0:
+        return blank
+
+    fraction = heights / heights[0]
+    drops = -np.diff(fraction)
+    if not np.isfinite(drops).any():
+        return blank
+
+    index = int(np.nanargmax(drops))
+    total_loss = fraction[0] - fraction[-1]
+    wind = pd.to_numeric(ordered.get("wind_ms"), errors="coerce").to_numpy(dtype=float) \
+        if "wind_ms" in ordered.columns else np.full(len(fraction), np.nan)
+
+    return {
+        "critical_velocity_bracket_ms": float(wind[index + 1] - wind[index]),
+        "residual_height_fraction": float(fraction[index + 1]),
+        "collapse_share_of_total_loss": float(drops[index] / total_loss) if total_loss > 1e-9 else np.nan,
+        "collapse_event_count": int(np.nansum(drops > EVENT_DROP_FRACTION)),
+        "frames_after_collapse": int(len(fraction) - 1 - (index + 1)),
+    }
 
 
 def collapse_experiment(path: Path) -> Optional[Dict[str, object]]:
@@ -223,6 +340,16 @@ def collapse_experiment(path: Path) -> Optional[Dict[str, object]]:
 
     for output_column, source_column in critical_columns:
         row[output_column] = safe_float(critical.get(source_column, np.nan))
+
+    # Collapse-event descriptors: velocity bracket, residual deposit, abruptness.
+    row.update(collapse_event_metrics(df))
+
+    # Previous definition, retained for comparison with earlier master tables.
+    legacy = choose_legacy_critical_row(df)
+    for output_column, source_column in critical_columns:
+        row[output_column.replace("critical_", "legacy_critical_", 1)] = safe_float(
+            legacy.get(source_column, np.nan)
+        )
 
     pipe_diameter_m = safe_float(row.get("pipe_outer_diameter_used_mm")) / 1000.0
     initial_height_m = safe_float(row.get("initial_max_height_mm")) / 1000.0

@@ -14,6 +14,7 @@ scripts/
   process_dust_pile_from_geometry.py     # batch pile-outline extraction and image-analysis metrics
   compute_pile_forces_angle_based.py     # geometry, mass, drag and friction post-processing
   build_experiment_master.py             # experiment-level master table for plotting and analysis
+  extract_collapse_events.py             # collapse-event detection, event dataset and validation
 docs/
   analysis_pipeline.md
 vendor/
@@ -29,7 +30,8 @@ install_requirements.bat
 3. Run pile-outline image analysis with `scripts/process_dust_pile_from_geometry.py`.
 4. Estimate pile geometry and force terms with `scripts/compute_pile_forces_angle_based.py`.
 5. Build the experiment-level master table with `scripts/build_experiment_master.py`.
-6. Use the master CSV for thesis plots, comparisons, and nondimensional analysis.
+6. Detect the collapse events and validate the critical velocity with `scripts/extract_collapse_events.py`.
+7. Use the master CSV and the event dataset for thesis plots, comparisons, and nondimensional analysis.
 
 ## Main Outputs
 
@@ -51,6 +53,18 @@ The master-table step creates:
 00_fast_experiment_master.csv
 00_fast_per_frame_light.csv
 00_fast_run_summary.txt
+```
+
+The collapse-event step creates, under `processed/collapse_events/`:
+
+```text
+collapse_event_dataset.csv
+perframe_master.csv
+runs_velocity_discrepancy.csv
+replicate_scatter.csv
+velocity_definition_comparison.csv
+residual_deposit_fraction.csv
+fig_collapse_event.png
 ```
 
 ## Expected Processed Folder Structure
@@ -178,9 +192,26 @@ No fixed axis ratio is forced. The calculated `A/B` value is reported in the out
 
 Reads the force-processed summaries and reduces each experiment to one row. It keeps initial, final, maximum, minimum, and critical values for the main measured and calculated quantities.
 
-The critical point is defined as the frame with the largest cumulative height loss from the initial pile height. If more than one frame has the same loss, the lower wind-speed frame is selected.
+The critical point is the collapse event: the frame of the largest single frame-to-frame decrease of the unsmoothed height `raw_max_height_mm`. The previous definition, the largest cumulative height loss of the smoothed height with ties broken towards the lower wind speed, is kept alongside it under the `legacy_critical_*` prefix.
+
+The change matters because the deposit fails in one step rather than eroding progressively, and the upstream rolling median removes a step that falls in the last frames of a run. `docs/analysis_pipeline.md` gives the evidence and the affected runs. Four descriptive columns are added: `critical_velocity_bracket_ms`, `residual_height_fraction`, `collapse_share_of_total_loss` and `collapse_event_count`.
 
 The real loading used in the master table is the estimated pile mass remaining on the pipe, not the nominal mass originally added with the funnel.
+
+`BASE_OUT_DIR` and `MASTER_OUT_DIR` can be set as environment variables instead of editing the script, so the same code runs against the acquisition drive and against the extracted copy committed under `processed/summary_results_extracted`.
+
+### `extract_collapse_events.py`
+
+Detects the collapse event in every run and writes the event-level dataset, independently of the master table. For each run it reports the velocity bracket around the collapse, the residual deposit fraction, abruptness and multi-stage flags, and the inter-frame image-change precursor metrics normalised by the scene-wide change metric.
+
+It then validates the definition: replicate scatter and intraclass correlation of the log response over the 42 condition cells, and grouped cross-validated RMSE of a log-linear Froude model, for both the event velocity and the legacy one. On all 123 runs the event definition cuts the replicate scatter of the log response from 0.364 to 0.201 and raises the intraclass correlation from 0.174 to 0.516, which removes the need for the exclusion rule previously applied to two runs.
+
+```powershell
+python wind-tunnel/scripts/extract_collapse_events.py
+python wind-tunnel/scripts/extract_collapse_events.py --root "E:\data\Processed" --out results
+```
+
+Defaults are `processed/summary_results_extracted` for the input and `processed/collapse_events` for the output. Requires numpy, pandas and matplotlib.
 
 ## Requirements
 
@@ -202,6 +233,7 @@ python scripts/geometry_setup.py
 python scripts/process_dust_pile_from_geometry.py
 python scripts/compute_pile_forces_angle_based.py
 python scripts/build_experiment_master.py
+python scripts/extract_collapse_events.py
 ```
 
 The first command is only needed when acquiring new images. The geometry script is normally run once per experiment set. The processing and post-processing scripts can be rerun whenever detection settings or analysis assumptions are changed.
