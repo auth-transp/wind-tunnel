@@ -1,9 +1,10 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (MiKTeX 26.5) (preloaded format=xelatex 2026.11.4)  28 NOV 2026 09:56
+This is XeTeX, Version 3.141592653-2.6-0.999998 (MiKTeX 26.5) (preloaded format=xelatex 2026.11.4)  28 NOV 2026 15:38
 entering extended mode
  restricted \write18 enabled.
+ file:line:error style messages enabled.
  %&-line parsing enabled.
-**./manuscript.tex
-(manuscript.tex
+**e:/github/wind-tunnel/manuscript/manuscript.tex
+(e:/github/wind-tunnel/manuscript/manuscript.tex
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-09-09>
 (C:\Users\kkako\AppData\Local\Programs\MiKTeX\tex/latex/base\article.cls
@@ -974,11 +975,11 @@ File: fig3_velocity.png Graphic file (type bmp)
  [5]
 File: fig4_criterion.png Graphic file (type bmp)
 <fig4_criterion.png>
- [6]
+ [6] [7]
 File: fig5_froude.png Graphic file (type bmp)
 <fig5_froude.png>
- [7] [8]
-Overfull \hbox (3.4856pt too wide) in paragraph at lines 507--509
+ [8]
+Overfull \hbox (3.4856pt too wide) in paragraph at lines 561--563
 []\TU/TimesNewRoman(0)/m/n/10 Geldart D. (1973), “Types of gas fluidization”, P
 owder Technology 7, 285–292. DOI: 10.1016/0032-5910(73)80037-
  []
@@ -990,12 +991,12 @@ L3 programming layer <2026-09-09>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 25191 strings out of 402479
- 586161 string characters out of 5434984
- 1039893 words of memory out of 5000000
- 54063 multiletter control sequences out of 15000+600000
+ 25196 strings out of 402479
+ 586303 string characters out of 5434984
+ 1038091 words of memory out of 5000000
+ 54067 multiletter control sequences out of 15000+600000
  632423 words of font info for 79 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 122i,12n,122p,1009b,784s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 122i,12n,122p,1040b,784s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
 Output written on manuscript.pdf (10 pages).
