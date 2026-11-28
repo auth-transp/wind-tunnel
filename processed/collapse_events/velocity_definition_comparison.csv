@@ -1,0 +1,13 @@
+basis,response,model,cv_r2,cv_rmse_ln_fr
+123 runs,event U_collapse,material only,-0.073,0.224
+123 runs,event U_collapse,+A0/H0^2,0.065,0.209
+123 runs,event U_collapse,+A0/H0^2 +d50/D,0.13,0.2016
+123 runs,legacy pipeline U_c,material only,-0.01,0.3725
+123 runs,legacy pipeline U_c,+A0/H0^2,0.01,0.3689
+123 runs,legacy pipeline U_c,+A0/H0^2 +d50/D,0.04,0.3632
+121 runs,event U_collapse,material only,-0.116,0.1873
+121 runs,event U_collapse,+A0/H0^2,0.104,0.1678
+121 runs,event U_collapse,+A0/H0^2 +d50/D,0.108,0.1675
+121 runs,legacy pipeline U_c,material only,-0.086,0.1708
+121 runs,legacy pipeline U_c,+A0/H0^2,0.092,0.1561
+121 runs,legacy pipeline U_c,+A0/H0^2 +d50/D,0.114,0.1542

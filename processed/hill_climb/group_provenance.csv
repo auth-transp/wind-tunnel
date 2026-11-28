@@ -1,0 +1,16 @@
+group,formula,provenance,eligible_in_hill_climb
+H0_over_D,H0 / D,MEASURED,True
+A0_over_D2,A0 / D^2,MEASURED,True
+A0_over_H0sq,A0 / H0^2,MEASURED,True
+FWHM0_over_D,FWHM0 / D,MEASURED,True
+H0_over_FWHM0,H0 / FWHM0,MEASURED,True
+A0_over_H0_FWHM0,A0 / (H0 FWHM0),MEASURED,True
+d50_over_D,d50 / D,MEASURED,True
+d50_over_H0,d50 / H0,MEASURED,True
+d50_over_FWHM0,d50 / FWHM0,MEASURED,True
+Gamma_ramp,(dU/dt)_collapse / g',MEASURED,True
+rho_b_over_rho_a,rho_b / rho_a,MODEL-DERIVED (literature bulk density),True
+Coh_SL,gamma / (rho_a g d50^2),MODEL-DERIVED (literature gamma),True
+M_star,m_nominal / (rho_b D^3),"MODEL-DERIVED (nominal charge, literature bulk density)",True
+Re_D,U_c D / nu,MEASURED inputs but ENDOGENOUS (contains U_c),False
+Coh_U,gamma / (rho_a U_c^2 d50),MODEL-DERIVED and ENDOGENOUS (contains U_c),False

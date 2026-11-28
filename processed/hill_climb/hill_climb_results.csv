@@ -1,0 +1,30 @@
+step,move,term,groups,material,cv_rmse,gain_vs_const_pct,step_gain_pct,block,model,response,n_runs,sd_ln_response,cv_rmse_model,cv_rmse_sametype_constant,gain_vs_constant_pct,reference_value,pct_difference,spearman_resid_vs_Umax,p_resid,spearman_response_vs_Umax,p_response,length_scale,sd_ln_Fr_event,sd_ln_Fr_old
+0.0,constant-only,,,False,0.2188178659215617,0.0,0.0,hill_climb_trajectory_event_123,,,,,,,,,,,,,,,,
+1.0,ADD,A0_over_H0sq,A0_over_H0sq,False,0.20458753722530143,6.503275514697378,6.503275514697378,hill_climb_trajectory_event_123,,,,,,,,,,,,,,,,
+2.0,ADD,Gamma_ramp,A0_over_H0sq+Gamma_ramp,False,0.19915348756986045,8.986642049945868,2.6561000387119105,hill_climb_trajectory_event_123,,,,,,,,,,,,,,,,
+0.0,constant-only,,,False,0.22117956779431092,0.0,0.0,hill_climb_trajectory_event_123_weighted,,,,,,,,,,,,,,,,
+1.0,ADD,A0_over_H0sq,A0_over_H0sq,False,0.2053971792441756,7.135554476176734,7.135554476176734,hill_climb_trajectory_event_123_weighted,,,,,,,,,,,,,,,,
+2.0,ADD,Gamma_ramp,A0_over_H0sq+Gamma_ramp,False,0.19792394443076278,10.514363327255905,3.6384310830912976,hill_climb_trajectory_event_123_weighted,,,,,,,,,,,,,,,,
+,,,,,,,,model_comparison,converged,event,123.0,0.21708596359333066,0.19915348756986045,0.2188178659215617,8.986642049945868,,,,,,,,,
+,,,,,,,,model_comparison,converged,event,121.0,0.1780195347979469,0.1540492284464255,0.1805336458820741,14.670072886551257,,,,,,,,,
+,,,,,,,,model_comparison,converged,old,123.0,0.37221707257301384,0.37065712999677924,0.37372663266622297,0.8213229674175005,,,,,,,,,
+,,,,,,,,model_comparison,converged,old,121.0,0.16450677611050937,0.15153037957425317,0.1662407497341125,8.84883530866365,,,,,,,,,
+,,,,,,,,model_comparison,measured-geometry-only(A0/H0^2),event,123.0,0.21708596359333066,0.20458753722530143,0.2188178659215617,6.503275514697378,,,,,,,,,
+,,,,,,,,model_comparison,measured-geometry-only(A0/H0^2),event,121.0,0.1780195347979469,0.16342642770874752,0.1805336458820741,9.475916851810075,,,,,,,,,
+,,,,,,,,model_comparison,measured-geometry-only(A0/H0^2),old,123.0,0.37221707257301384,0.36949734661685185,0.37372663266622297,1.131652304038046,,,,,,,,,
+,,,,,,,,model_comparison,measured-geometry-only(A0/H0^2),old,121.0,0.16450677611050937,0.15345533813927176,0.1662407497341125,7.69090106685026,,,,,,,,,
+,,,,,,,,model_comparison,reference(A0/H0^2 + d50/D),event,123.0,0.21708596359333066,0.19917378383993362,0.22269363032611528,10.56152636774519,,,,,,,,,
+,,,,,,,,model_comparison,reference(A0/H0^2 + d50/D),event,121.0,0.1780195347979469,0.15966606360945296,0.1856505844635062,13.996465957348546,,,,,,,,,
+,,,,,,,,model_comparison,reference(A0/H0^2 + d50/D),old,123.0,0.37221707257301384,0.36765819245331044,0.37595508529708294,2.2068840582954796,,,,,,,,,
+,,,,,,,,model_comparison,reference(A0/H0^2 + d50/D),old,121.0,0.16450677611050937,0.1552979799260526,0.17214455126192607,9.786293677248382,,,,,,,,,
+,,,,,0.19917378383993362,,,sanity_check_vs_reference,,event,123.0,,,,,0.2016,-1.2034802381281675,,,,,,,
+,,,,,0.15966606360945296,,,sanity_check_vs_reference,,event,121.0,,,,,0.1675,-4.67697694958033,,,,,,,
+,,,,,0.36765819245331044,,,sanity_check_vs_reference,,old,123.0,,,,,0.3632,1.2274758957352467,,,,,,,
+,,,,,0.1552979799260526,,,sanity_check_vs_reference,,old,121.0,,,,,0.1542,0.7120492386852105,,,,,,,
+,,,,,,,,negative_control_Umax,,event,,,,,,,,0.39206366044735935,7.301713545645413e-06,0.52456608372308,4.734749061377355e-10,,,
+,,,,,,,,negative_control_Umax,,old,,,,,,,,0.51428203140293,1.1691624346760053e-09,0.5221611817581617,5.865124207117083e-10,,,
+,,,,,,,,negative_control_Umax,,diagnostic: dUdt_collapse vs U_c,,,,,,,,,,-0.20837579193703187,0.020730764181419482,,,
+,,,,,,,,response_length_scale,,,,,,,,,,,,,,D,0.21708596359333066,0.37221707257301384
+,,,,,,,,response_length_scale,,,,,,,,,,,,,,H0,0.2677570072186848,0.3961003729823855
+,,,,,,,,response_length_scale,,,,,,,,,,,,,,sqrtA0,0.23273952579876836,0.3766216551373986
+,,,,,,,,response_length_scale,,,,,,,,,,,,,,FWHM0,0.22668767052147323,0.3753326700135348
