@@ -62,14 +62,14 @@ Department of Chemical Engineering, Aristotle University of Thessaloniki,\\
 
 Resuspension of dust from industrial surfaces affects process safety, worker protection and
 particulate-emission control, while curved substrates such as pipework influence both the form of
-the deposit and the balance between aerodynamic and resisting forces. The behaviour of dust piles (0.5 to 10 gr) formed on the crown of cylindrical pipes under a gradually increasing cross-flow (0.2 to 12 m/s) was therefore investigated experimentally. White wheat flour, biochar and calcium oxide were examined on
-galvanised pipes of 21 and 31 mm external diameter (1/2 and 1 inch), and the pile section was recorded by
-laser-sheet imaging (121 runs with 42 different loading conditions). \comment{The analyses of the data aims on devising dimensionless correlations to predict the critical wind/flow conditions collapsing the piles based on the experimental conditions. A Coulomb-type criterion at the powder--pipe interface is formulated, herein per unit pipe length because the axial extent of the pile was not recorded. An effective wall-friction coefficient of 0.303 was
-estimated, with each loading condition withheld in turn for
-validation ($R^2 = 0.523$, RMSE 0.965 m/s). The accompanying adhesion of 1.5 Pa is not
-identifiable, since its removal costs 1.1 per cent in residual sum of squares. Expressed as a
-densimetric Froude number (0.34 to 0.87), the balance scales with the section shape and the
-relative particle size as the 0.345 and 0.225 powers, respectively.}{the text reads to mechanical, please revise}
+the deposit and the balance between aerodynamic and resisting forces. Dust piles of 0.5 to 10 g on
+the crown of cylindrical pipes were therefore investigated under a cross-flow raised from 0.2 to
+12 m/s. White wheat flour, biochar and calcium oxide were examined on galvanised pipes of 21 and
+31 mm diameter, the section being recorded by laser-sheet imaging over 121 runs and 42 loading
+conditions. A Coulomb-type criterion was then formulated at the powder--pipe interface, expressed
+per unit pipe length. An effective wall-friction coefficient of 0.303 was estimated, with each loading condition withheld in turn for validation ($R^2 = 0.523$, RMSE 0.965 m/s), while the accompanying adhesion of 1.5 Pa was not identifiable,
+since removing it costs only 1.1\%. Expressed as a Froude number (5.3 to 19.4), the same balance scales with the section shape and the relative particle size to the 0.345 and 0.225 powers, respectively, predicting 90\% of runs within a factor
+of 1.27.
 
 
 {\bfseries Keywords:} airborne particulates, industrial accidents, experimental
@@ -230,18 +230,21 @@ possible resistance mechanism, alongside internal failure and surface erosion.
 
 \subsection{Dimensionless form}
 
-The same balance was expressed using a \comment{Froude number}{changed to standard Fr, I don't think there is a reason to use densimetric for air} based on bulk density:
+The same balance was expressed using a Froude number based on the pipe
+diameter:
 \begin{equation}
-Fr_c = \frac{U_{c,rep}}{\sqrt{g' D}}, \qquad g = \frac{g(\rho_b - \rho_a)}{\rho_a},
+Fr_c = \frac{U_{c,rep}}{\sqrt{g D}},
 \end{equation}
 which was correlated with the dimensionless section shape $S_0/H_0^{2}$ and
-relative particle size $d_{50}/D$, with both ratios formed from measured
-quantities alone. The pipe diameter was selected as the characteristic length,
+relative particle size $d_{50}/D$, with the response and both ratios formed
+from measured quantities alone, so that no assumed bulk density enters the
+correlation. The pipe diameter was selected as the characteristic length,
 following the treatment of granular flow around a circular cylinder by Cui and
 Gray (2013), where lengths and velocities are scaled by $L$ and $\sqrt{Lg}$,
-respectively. A material constant was also retained, since the three powders do
-not allow a particle-size exponent to be distinguished independently from a
-density exponent.
+respectively. A material constant was also retained, which carries the density ratio
+$\rho_b/\rho_a$ together with any other difference between the powders, since
+the three materials do not allow a particle-size exponent to be distinguished
+independently from a density exponent.
 
 \subsection{Estimation and validation}
 
@@ -358,10 +361,10 @@ function of the apparent adhesion with the friction coefficient re-optimised at 
 \subsection{Dimensionless correlation and model comparison}
 
 The Froude number at the reported critical state ranged from
-0.34 to 0.87 (median 0.56) and was described by
+5.3 to 19.4 (median 10.8) and was described by
 \begin{equation}
 Fr_c = C_m \left(\frac{S_0}{H_0^{2}}\right)^{0.345} \left(\frac{d_{50}}{D}\right)^{0.225},
-\qquad C_m = 2.43,\ 3.25,\ 2.27
+\qquad C_m = 38.3,\ 72.6,\ 46.8
 \end{equation}
 for biochar, calcium oxide and flour, respectively. Bootstrap intervals were
 $[0.19, 0.48]$ for the shape exponent and $[-0.01, 0.43]$ for the size exponent.
@@ -370,14 +373,15 @@ The median observed-to-predicted Fr ratio was 0.989
 within a factor of 1.27 (Figure~\ref{fig:froude}). However, the fact that size exponent's range includes zero implies missing or omitting physics that need to be further investigated.
 
 Variability between repeats provides a basis for interpreting the remaining
-scatter, since the overall standard deviation of $\ln Fr_c$ was 0.165 compared
-to 0.134 between repeats of the same condition (42 conditions, one to seven
-repeats each). Thus, approximately two thirds of the variance was associated
-with run-to-run irreproducibility, giving an attainable coefficient of
-determination of 0.333. Equation 4 reached 0.241, corresponding to 72\%
-of this ceiling. Similarly, the standard deviation of its predictions in
-logarithmic units was 0.081, compared to an attainable 0.095, indicating that
-85\% of the recoverable spread was reproduced, with 15\% remaining available to a better correlation. Under these
+scatter. The residual standard deviation of Equation 4 was 0.146 in logarithmic
+units, against 0.134 between repeats of the same condition (42 conditions, one
+to seven repeats each), so the correlation operates within 9\% of the
+repeatability of the campaign itself. Measured against the total spread of
+$\ln Fr_c$ (0.228), run-to-run irreproducibility sets an attainable coefficient
+of determination of 0.653, of which Equation 4 reached 0.605, that is 93\%.
+This share depends on where the density scaling is carried: holding it in the
+material constants, as herein, rather than in the response raises both the
+ceiling and the score without altering a single residual. Under these
 conditions the vertical spread in Figure~\ref{fig:froude} is governed mainly by experimental
 variability. Further reduction therefore requires control of the deposition
 procedure and humidity (both uncontrolled herein), rather than the addition of
@@ -387,7 +391,9 @@ Six alternative normalisations were examined using the same runs, including
 three additional length scales (pile height, contact arc and square root of
 section area), the drag-to-weight ratio and a particle-scale Shields number.
 All produced greater logarithmic scatter than Equation 3, with standard
-deviations between 0.19 and 0.72 compared to 0.165. For the Shields number,
+deviations between 0.19 and 0.72 compared to 0.165. A common density scaling was
+applied to every candidate for this comparison, so that only the length scale
+varied. For the Shields number,
 a material term alone removed 71\% of the spread, indicating that the
 particle length scale did not represent the governing deposit scale. Likewise,
 introducing a cohesion-corrected Froude number based on Shao and Lu (2000) changed
@@ -421,8 +427,10 @@ developed for a single particle layer.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.46\linewidth]{fig5_froude.png}
-\caption{Observed against predicted Fr for Equation 4. The shade corresponds to the 95\% interval of
-the scatter between repeats of one loading condition.}
+\caption{Observed against predicted $Fr_c = U_{c,rep}/\sqrt{gD}$ for Equation 4, on equal axes with
+the diagonal at equality. The shaded band is the 95\% interval of the scatter between repeats of one
+loading condition (a factor of 1.30), which contains 95\% of the runs. Open symbols denote the 21 mm
+pipe and filled symbols the 31 mm pipe.}
 \label{fig:froude}
 \end{figure}
 
@@ -462,7 +470,7 @@ increasing the loading primarily changed deposit shape rather than the amount
 retained. Second, a Coulomb-type interface criterion described the reported
 velocity with an effective wall-friction coefficient of 0.303 and a held-out
 error of 0.965 m/s. Its adhesion contribution was not identifiable independently, so resistance at this scale was associated mainly with friction and section geometry. Third, the corresponding dimensionless
-balance gave Fr numbers between 0.34 and 0.87, scaling with
+balance gave Froude numbers between 5.3 and 19.4, scaling with
 section shape and relative particle size to the powers 0.35 and 0.23,
 respectively. The resulting correlation predicted 90\% of runs within
 a factor of 1.27.
@@ -539,8 +547,6 @@ Ziskind G. (2006), ``Particle resuspension from surfaces: revisited and re-evalu
 Chemical Engineering 22, 1--123. DOI: 10.1515/REVCE.2006.22.1-2.1.
 }
 
-\clearpage
-
 \begin{greek}
 \begin{center}
 {\bfseries\fontsize{14}{17}\selectfont
@@ -560,20 +566,15 @@ Chemical Engineering 22, 1--123. DOI: 10.1515/REVCE.2006.22.1-2.1.
 
 {\bfseries ΠΕΡΙΛΗΨΗ}
 
-\comment{Η επαναιώρηση σωματιδίων σκόνης από βιομηχανικές επιφάνειες αφορά την ασφάλεια διεργασιών, την
+Η επαναιώρηση σωματιδίων σκόνης από βιομηχανικές επιφάνειες αφορά την ασφάλεια διεργασιών, την
 προστασία των εργαζομένων και τον περιορισμό των εκπομπών, ενώ οι καμπύλες επιφάνειες όπως οι
 σωληνώσεις επηρεάζουν τόσο τη μορφή της εναπόθεσης όσο και την ισορροπία μεταξύ αεροδυναμικών και
-αντιστατικών δυνάμεων. Διερευνήθηκε πειραματικά η συμπεριφορά σωρών σκόνης στην κορυφή
-κυλινδρικών σωλήνων υπό σταδιακά αυξανόμενη εγκάρσια ροή αέρα. Εξετάστηκαν λευκό αλεύρι σίτου,
-βιοάνθρακας και οξείδιο του ασβεστίου, σε γαλβανισμένους σωλήνες εξωτερικής διαμέτρου 21 και
-31 mm, με καταγραφή της διατομής με απεικόνιση φύλλου laser (121 πειράματα, 42 συνθήκες).
-Διατυπώνεται κριτήριο τύπου Coulomb στη διεπιφάνεια σκόνης και σωλήνα ανά μονάδα μήκους σωλήνα,
-ώστε η μη μετρούμενη αξονική έκταση να μην εισέρχεται στην εξίσωση της ταχύτητας. Εκτιμήθηκε
-ενεργός συντελεστής τριβής τοιχώματος 0,303 (γωνία τριβής 16,9 μοίρες), με απόκρυψη κάθε συνθήκης
-φόρτισης για την επικύρωση ($R^2 = 0{,}523$, RMSE 0,965 m/s). Ο όρος συνάφειας των 1,5 Pa δεν είναι προσδιορίσιμος, καθώς η
-αφαίρεσή του αυξάνει το άθροισμα τετραγώνων των υπολοίπων κατά μόλις 1,1 τοις εκατό. Εκφρασμένη
-ως αριθμός Froude (0,34 έως 0,87), η ισορροπία κλιμακώνεται με το σχήμα της διατομής και το
-σχετικό μέγεθος σωματιδίων στις δυνάμεις 0,345 και 0,225, αντίστοιχα.}{fix the greek abstract as the revised english}
+αντιστατικών δυνάμεων. Για τον λόγο αυτό μελετήθηκαν σωροί σκόνης 0.5 έως 10 g στην κορυφή
+κυλινδρικών σωλήνων, υπό εγκάρσια ροή αυξανόμενη από 0.2 έως 12 m/s. Εξετάστηκαν λευκό αλεύρι
+σίτου, βιοάνθρακας και οξείδιο του ασβεστίου, σε γαλβανισμένους σωλήνες διαμέτρου 21 και 31 mm,
+με καταγραφή της διατομής μέσω απεικόνισης laser σε 121 πειράματα και 42 συνθήκες
+φόρτισης. Στη συνέχεια διατυπώθηκε ένα κριτήριο τύπου Coulomb στη διεπιφάνεια σκόνης και σωλήνα,
+εκφρασμένο ανά μονάδα μήκους σωλήνα. Ο ενεργός συντελεστής τριβής τοιχώματος υπολογίσθηκε σε 0.303, με κάθε συνθήκη φόρτισης να εξαιρείται διαδοχικά για επικύρωση ($R^2 = 0.523$, RMSE 0.965 m/s), ενώ η συμμετοχή της συναφειας εκτιμήθηκε σε 1.5 Pa αλλά όχι αξιόπιστα αφού η απαλοιφή της επηρεάζει μόλις 1.1\%. Η ίδια ανάλυση επαναλήφθηκε με χρήση του αριθμού Froude (5.3 έως 19.4) με αντίστοιχες συμμετοχές για το σχήμα της διατομής και το σχετικό μέγεθος των σωματιδίων δίνοντας εκθέτες 0.345 και 0.225, αντίστοιχα, προβλέποντας το 90\% των πειραμάτων εντός συντελεστή 1.27.
 
 {\bfseries Λέξεις Κλειδιά:} αιωρούμενα σωματίδια, βιομηχανικά ατυχήματα, πειραματικά δεδομένα,
 οπτική ανάλυση, αδιάστατη ανάλυση

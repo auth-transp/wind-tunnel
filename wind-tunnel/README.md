@@ -1,5 +1,11 @@
 # Wind-Tunnel Dust Pile Analysis
 
+> **Where the scripts live.** Everything below is under `wind-tunnel/scripts/` of the
+> repository, that is `<repo>/wind-tunnel/wind-tunnel/scripts/` on disk, because the
+> Python package sits in a folder of the same name as the repository. Run the commands
+> in this file from the repository root. The analysis scripts resolve their own default
+> paths from their location, so they work from any working directory.
+
 Python scripts used for camera acquisition, image-based pile-outline processing, force estimation, and experiment-level analysis of powder-pile resuspension experiments on cylindrical pipe surfaces.
 
 The workflow was developed for thesis experiments where a powder pile is deposited on the crown of a pipe inside a wind tunnel and monitored with a TIS camera during a controlled wind-speed ramp.
@@ -15,6 +21,8 @@ scripts/
   compute_pile_forces_angle_based.py     # geometry, mass, drag and friction post-processing
   build_experiment_master.py             # experiment-level master table for plotting and analysis
   extract_collapse_events.py             # collapse-event detection, event dataset and validation
+  hill_climb_collapse.py                 # dimensionless correlation of the collapse condition
+  fit_froude_correlation.py              # manuscript Equation 4 and Figure 5
 docs/
   analysis_pipeline.md
 vendor/
@@ -31,7 +39,9 @@ install_requirements.bat
 4. Estimate pile geometry and force terms with `scripts/compute_pile_forces_angle_based.py`.
 5. Build the experiment-level master table with `scripts/build_experiment_master.py`.
 6. Detect the collapse events and validate the critical velocity with `scripts/extract_collapse_events.py`.
-7. Use the master CSV and the event dataset for thesis plots, comparisons, and nondimensional analysis.
+7. Fit the dimensionless correlation with `scripts/hill_climb_collapse.py`.
+8. Rebuild the manuscript correlation and Figure 5 with `scripts/fit_froude_correlation.py`.
+9. Use the master CSV and the event dataset for thesis plots, comparisons, and nondimensional analysis.
 
 ## Main Outputs
 
@@ -65,6 +75,18 @@ replicate_scatter.csv
 velocity_definition_comparison.csv
 residual_deposit_fraction.csv
 fig_collapse_event.png
+```
+
+The correlation step creates, under `processed/hill_climb/`:
+
+```text
+dimensionless_dataset_event.csv
+group_provenance.csv
+hill_climb_results.csv
+bootstrap_coefficients.csv
+bootstrap_coefficient_summary.csv
+oracle_benchmark.csv
+fig_hillclimb_parity.png
 ```
 
 ## Expected Processed Folder Structure
@@ -213,6 +235,33 @@ python wind-tunnel/scripts/extract_collapse_events.py --root "E:\data\Processed"
 
 Defaults are `processed/summary_results_extracted` for the input and `processed/collapse_events` for the output. Requires numpy, pandas and matplotlib.
 
+### `hill_climb_collapse.py`
+
+Fits a dimensionless correlation to the event-based critical velocity. A log-linear model in the critical Froude number, a hill climb with add and drop moves over the candidate groups plus a per-material-intercept move, scored by grouped cross-validated RMSE with folds over the 42 condition cells, accepting a move only above a 0.5 per cent gain. Coefficient intervals come from a cluster bootstrap over the same cells, and an oracle benchmark sets the ceiling any condition-level correlation can reach.
+
+The converged form on all 123 runs is `Fr_c = 0.193 (A0/H0^2)^0.330 ((dU/dt)_c/g')^-0.0847`, a 9.0 per cent gain over a constant with a factor-1.22 prediction band, and no material separation once the measured shape is included. It must be quoted with its ceiling: 85 per cent of the variance of ln Fr_c is replicate scatter within a single condition cell, so this is a shape correlation rather than a material-and-diameter law. `docs/analysis_pipeline.md` gives the full statement.
+
+Groups containing the response, `Re_D` and the velocity-based cohesion group, are written to the dataset and marked ENDOGENOUS but excluded from the hill climb.
+
+```powershell
+python wind-tunnel/scripts/hill_climb_collapse.py
+```
+
+Defaults are `processed/collapse_events` for the input and `processed/hill_climb` for the output, overridable with `HILLCLIMB_DATA_DIR` and `HILLCLIMB_RES_DIR`. Requires numpy, pandas, scipy and matplotlib.
+
+### `fit_froude_correlation.py`
+
+Reproduces Equation 4 of the ROH 2026 manuscript and redraws Figure 5. Independent of the two collapse-event scripts: it reads `manuscript/dimensionless_dataset_cld.csv` for the geometry and `manuscript/forces_bulk_density_corrected.csv` for the bulk densities, and fits on the 121-run cessation basis the manuscript reports.
+
+The response is the standard Froude number `Fr_c = U_c,rep / sqrt(g D)`, built only from measured quantities. The densimetric form `U_c / sqrt(g' D)` is printed alongside it because several diagnostics are stated on that basis. The two differ by a factor constant within a material, so the exponents and every residual are identical and only the material constants change; both are printed so that the difference in apparent R-squared cannot be mistaken for a better fit.
+
+```powershell
+python wind-tunnel/scripts/fit_froude_correlation.py
+python wind-tunnel/scripts/fit_froude_correlation.py --no-manuscript-figure
+```
+
+Writes `processed/froude_correlation/` and, unless the flag is given, overwrites `manuscript/fig5_froude.png`. Requires numpy, pandas and matplotlib.
+
 ## Requirements
 
 Install the required Python packages with:
@@ -234,6 +283,8 @@ python scripts/process_dust_pile_from_geometry.py
 python scripts/compute_pile_forces_angle_based.py
 python scripts/build_experiment_master.py
 python scripts/extract_collapse_events.py
+python scripts/hill_climb_collapse.py
+python scripts/fit_froude_correlation.py
 ```
 
 The first command is only needed when acquiring new images. The geometry script is normally run once per experiment set. The processing and post-processing scripts can be rerun whenever detection settings or analysis assumptions are changed.
