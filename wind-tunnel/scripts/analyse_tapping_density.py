@@ -56,6 +56,9 @@ TAPPING_XLSX = os.environ.get("TAPPING_XLSX", os.path.join(REPO_ROOT, "excels", 
 MANUSCRIPT_DIR = os.environ.get("MANUSCRIPT_DIR", os.path.join(REPO_ROOT, "manuscript"))
 RES_DIR = os.environ.get("TAPPING_RES_DIR", os.path.join(REPO_ROOT, "processed", "tapping"))
 
+N_BOOTSTRAP = 2000
+BOOTSTRAP_SEED = 20260128
+
 RHO_A_AIR = 1.20
 C_D = 1.20
 G = 9.80665
@@ -255,5 +258,125 @@ for name, u_median, literature, measured in sorted(order, key=lambda r: -r[1]):
 print("  The literature set ranks the powders in the same order as the critical velocity,")
 print("  so weight alone could reproduce that ranking. The measured set does not, so the")
 print("  ranking has to be carried by a per-material coefficient instead.")
+
+# =============================================================================
+# STEP 6.  The adopted model: shared adhesion with a friction coefficient per powder
+# =============================================================================
+# Leave-one-loading-condition-out validation over the 42 conditions, then a
+# cluster bootstrap over the same conditions. This is the fit reported in
+# Section 3.3 of the manuscript.
+
+runs["loading_condition"] = (runs["material"] + "_"
+                             + runs["pipe_outer_diameter_used_mm"].astype(int).astype(str)
+                             + "_" + runs["initial_mass_nominal_g"].astype(int).astype(str))
+conditions = runs["loading_condition"].to_numpy()
+density = runs["rho_measured"].to_numpy(dtype=float)
+
+columns = [runs["arc_b"].to_numpy(dtype=float)]
+for name in ["Biochar", "Plain Flour", "CaO"]:
+    selector = (runs["material"] == name).to_numpy().astype(float)
+    columns.append(density * G * runs["S0_m2"].to_numpy(dtype=float) * selector)
+adopted = np.column_stack(columns) / drag_scale[:, None]
+
+held_out = np.empty(len(velocity))
+for condition in np.unique(conditions):
+    test = conditions == condition
+    train_theta = np.maximum(
+        np.linalg.lstsq(adopted[~test], velocity[~test] ** 2, rcond=None)[0], 1e-12)
+    for _ in range(200):
+        train_prediction = np.sqrt(np.maximum(adopted[~test] @ train_theta, 1e-12))
+        train_residual = velocity[~test] - train_prediction
+        direction = np.linalg.lstsq(adopted[~test] / (2 * train_prediction[:, None]),
+                                    train_residual, rcond=None)[0]
+        stride = 1.0
+        current = float(train_residual @ train_residual)
+        while stride > 1e-10:
+            trial = np.maximum(train_theta + stride * direction, 0.0)
+            if float(np.sum((velocity[~test]
+                             - np.sqrt(np.maximum(adopted[~test] @ trial, 0))) ** 2)) < current:
+                break
+            stride /= 2
+        if stride <= 1e-10 or np.max(np.abs(trial - train_theta)) < 1e-12:
+            break
+        train_theta = trial
+    held_out[test] = np.sqrt(np.maximum(adopted[test] @ train_theta, 0))
+
+held_out_residual = velocity - held_out
+held_out_r2 = float(1 - np.sum(held_out_residual ** 2)
+                    / np.sum((velocity - velocity.mean()) ** 2))
+held_out_rmse = float(np.sqrt(np.mean(held_out_residual ** 2)))
+
+theta_full = np.maximum(np.linalg.lstsq(adopted, velocity ** 2, rcond=None)[0], 1e-12)
+for _ in range(200):
+    prediction = np.sqrt(np.maximum(adopted @ theta_full, 1e-12))
+    residual = velocity - prediction
+    direction = np.linalg.lstsq(adopted / (2 * prediction[:, None]), residual, rcond=None)[0]
+    stride = 1.0
+    current = float(residual @ residual)
+    while stride > 1e-10:
+        trial = np.maximum(theta_full + stride * direction, 0.0)
+        if float(np.sum((velocity - np.sqrt(np.maximum(adopted @ trial, 0))) ** 2)) < current:
+            break
+        stride /= 2
+    if stride <= 1e-10 or np.max(np.abs(trial - theta_full)) < 1e-12:
+        break
+    theta_full = trial
+in_sample = velocity - np.sqrt(np.maximum(adopted @ theta_full, 0))
+
+print("\nAdopted model: shared c_w with a friction coefficient per powder")
+print("  c_w = %.3f Pa" % theta_full[0])
+for name, value in zip(["Biochar", "Plain Flour", "CaO"], theta_full[1:]):
+    print("  mu_w[%-12s] = %.4f  (wall-friction angle %.1f deg)"
+          % (name, value, np.degrees(np.arctan(value))))
+print("  in-sample R2 %.3f, RMSE %.3f m/s | held-out R2 %.3f, RMSE %.3f m/s"
+      % (1 - np.sum(in_sample ** 2) / np.sum((velocity - velocity.mean()) ** 2),
+         np.sqrt(np.mean(in_sample ** 2)), held_out_r2, held_out_rmse))
+
+generator = np.random.default_rng(BOOTSTRAP_SEED)
+unique_conditions = np.unique(conditions)
+rows_by_condition = {c: np.where(conditions == c)[0] for c in unique_conditions}
+bootstrap = []
+for _ in range(N_BOOTSTRAP):
+    picked = generator.choice(unique_conditions, size=len(unique_conditions), replace=True)
+    index = np.concatenate([rows_by_condition[c] for c in picked])
+    sample_theta = np.maximum(
+        np.linalg.lstsq(adopted[index], velocity[index] ** 2, rcond=None)[0], 1e-12)
+    for _ in range(200):
+        sample_prediction = np.sqrt(np.maximum(adopted[index] @ sample_theta, 1e-12))
+        sample_residual = velocity[index] - sample_prediction
+        direction = np.linalg.lstsq(adopted[index] / (2 * sample_prediction[:, None]),
+                                    sample_residual, rcond=None)[0]
+        stride = 1.0
+        current = float(sample_residual @ sample_residual)
+        while stride > 1e-10:
+            trial = np.maximum(sample_theta + stride * direction, 0.0)
+            if float(np.sum((velocity[index]
+                             - np.sqrt(np.maximum(adopted[index] @ trial, 0))) ** 2)) < current:
+                break
+            stride /= 2
+        if stride <= 1e-10 or np.max(np.abs(trial - sample_theta)) < 1e-12:
+            break
+        sample_theta = trial
+    bootstrap.append(sample_theta)
+bootstrap = np.array(bootstrap)
+
+print("\nCluster bootstrap over the %d loading conditions, %d resamples"
+      % (len(unique_conditions), N_BOOTSTRAP))
+interval_rows = []
+for name, position in zip(["c_w (Pa)", "mu_w Biochar", "mu_w Plain Flour", "mu_w CaO"],
+                          range(bootstrap.shape[1])):
+    low, high = np.percentile(bootstrap[:, position], [2.5, 97.5])
+    interval_rows.append({"term": name, "estimate": theta_full[position],
+                          "ci2.5": low, "ci97.5": high})
+    print("  %-18s %.4f  95%% CI [%.4f, %.4f]" % (name, theta_full[position], low, high))
+pd.DataFrame(interval_rows).to_csv(
+    os.path.join(RES_DIR, "adopted_model_bootstrap.csv"), index=False)
+pd.DataFrame([{"in_sample_r2": 1 - np.sum(in_sample ** 2)
+               / np.sum((velocity - velocity.mean()) ** 2),
+               "in_sample_rmse_ms": float(np.sqrt(np.mean(in_sample ** 2))),
+               "heldout_r2": held_out_r2, "heldout_rmse_ms": held_out_rmse,
+               "c_w_Pa": theta_full[0], "mu_w_biochar": theta_full[1],
+               "mu_w_flour": theta_full[2], "mu_w_cao": theta_full[3]}]).to_csv(
+    os.path.join(RES_DIR, "adopted_model_performance.csv"), index=False)
 
 print("\nWrote tables to %s" % RES_DIR)
